@@ -1,0 +1,1322 @@
+{
+  "checkedAt": "2026-10-01",
+  "schemaVersion": 1,
+  "services": [
+    {
+      "id": "icloud",
+      "name": "iCloud+",
+      "aliases": ["아이클라우드"],
+      "checkedAt": "2026-12-03",
+      "livePrices": {"50gb":{"monthly":"대한민국\\s*(?:\\d+\\s*)?\\(원\\) (?:[0-9,]+원 ){0}([0-9][0-9,]*)원"},"200gb":{"monthly":"대한민국\\s*(?:\\d+\\s*)?\\(원\\) (?:[0-9,]+원 ){1}([0-9][0-9,]*)원"},"2tb":{"monthly":"대한민국\\s*(?:\\d+\\s*)?\\(원\\) (?:[0-9,]+원 ){2}([0-9][0-9,]*)원"},"6tb":{"monthly":"대한민국\\s*(?:\\d+\\s*)?\\(원\\) (?:[0-9,]+원 ){3}([0-9][0-9,]*)원"},"12tb":{"monthly":"대한민국\\s*(?:\\d+\\s*)?\\(원\\) (?:[0-9,]+원 ){4}([0-9][0-9,]*)원"}},
+      "category": "클라우드",
+      "source": "https://support.apple.com/ko-kr/108047",
+      "note": "한국 기준 · 부가세 포함",
+      "plans": [
+        {
+          "id": "50gb",
+          "name": "50GB",
+          "capacity": "50GB",
+          "prices": {
+            "monthly": 1100
+          }
+        },
+        {
+          "id": "200gb",
+          "name": "200GB",
+          "capacity": "200GB",
+          "prices": {
+            "monthly": 4400
+          }
+        },
+        {
+          "id": "2tb",
+          "name": "2TB",
+          "capacity": "2TB",
+          "prices": {
+            "monthly": 14000
+          }
+        },
+        {
+          "id": "6tb",
+          "name": "6TB",
+          "capacity": "6TB",
+          "prices": {
+            "monthly": 44000
+          }
+        },
+        {
+          "id": "12tb",
+          "name": "12TB",
+          "capacity": "12TB",
+          "prices": {
+            "monthly": 88000
+          }
+        }
+      ]
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "aliases": ["넷플릭스"],
+      "icon": "/9j/4AAQSkZJRgABAQAASABIAAD/4QB6RXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAABJKGAAcAAAAiAAAAUKABAAMAAAABAAEAAKACAAQAAAABAAAAPKADAAQAAAABAAAAPAAAAABBU0NJSQAAAE5JS1hTNjM3WEJaQk5FS0EzQlZGQUFOVjZN/+0AOFBob3Rvc2hvcCAzLjAAOEJJTQQEAAAAAAAAOEJJTQQlAAAAAAAQ1B2M2Y8AsgTpgAmY7PhCfv/AABEIADwAPAMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2wBDAAICAgICAgMCAgMEAwMDBAUEBAQEBQcFBQUFBQcIBwcHBwcHCAgICAgICAgKCgoKCgoLCwsLCw0NDQ0NDQ0NDQ3/2wBDAQICAgMDAwYDAwYNCQcJDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ3/3QAEAAT/2gAMAwEAAhEDEQA/APzr0nSfB37Ong7R/GPjHR7bxH8RvEdsmoaPo+oJvsdFsX5hurqE/wCtuJR8yI3CDHGcmvP9e/am+P8A4hunurvxnqFvvJIis2W2iXPZVjAwKP2pteuvEPx/8Z3d05f7PqDWcQJztitlEaqPYYNfP9AHqz/HT4yy/wCs8a6231vJP8aoy/GH4qzf67xbq759buT/ABr1z4O+EvCOt+C577WdHtr+9jvZQJJ/M3eQqxjA2Oo+VmHb+KuP+M/g7StCbTdZ0CyjsbS5D280UO7YJk+ZW+ZmOXUnv/DXiQz6hLG/ULNS110t3P17F+DOc0OEY8ZRqQlQajJxTlzpSajquVLRtXs9tTz+b4j+Prj/AF/iHUpP965c/wBayp/FXiW5BW41S7lB6h5WYfqa+idB8LeET4c0Sa40OzuJ7mwgmlll80u8jglicSAfkBXzp4ntrez8R6naWkYihhu5kjRc4VVYgAZycAV04PNKeJqzowTTj/nY8Pivw4x+QZbhs0xVSEoV7WUea6vHm1uktuzZEmqtP+51NRcRH+LGHX3BFVbyye2m2R5ljYB0dR95T0qjXo/hm2nvNLDLGXEbsmfTvj9a9I/PT//Q/IH46P5vxl8aydd2t3h/8iGvKa9I+MMvnfFXxbN136vdn/yIa83oA+svgpcpZ+GbB5TiKfUb63lP+xKkAz/wE4b8K7b4heH213wlquk7M3MCG5gHfzrfLYH+8u5fxrzH4ajPw/tx/wBRG9/9Agr6BS5NzBZ6p1aeMeZ/11T5Xz9SM/8AAq/KM7qSo5i8RDeMvy1P9L/CXA0M04GpZHi/4dahZ+ko8rt5q6a8zyXQiD4Z8O4/6Bdt/KvmLxj/AMjXrH/X7P8A+hmvrq+sINKuINLtc+RbRIsQ9EOSo/AHH4V8i+Mf+Rr1j/r9n/8AQzX0vDdVVMVVqR2ev3s/AfH3A1MFw5luCrfHTkoP1jCz/FHN17T8O7Ga40OWSPp9pcfkqV4tX1h8EtJ+2+D5ZsZ/06UfkkdfZH8nH//R/F/4jzfaPH/iGfr5mpXLfm5ri63/ABVOLnxLqlwpyJbuVwfUMxNYFAH038NP+RAtv+wle/8AoEFei+GNa8zxBq3hWVuUtLbUrYf+QpwPw8tvwNedfDT/AJEC2/7CV7/6BBXPaz4hHhf4t6VrMhIgjht47ketvMGjl/JGJ+or8+xWC+tYzE0VvZteqaaP7pyDir/VzhXIs0k7QU6UZ/4JxnGX3J83qkfQHiCDfDbXwHMbeS/0PK/rkV8U+Mf+Rr1j/r9n/wDQzX3ne2RkS6044JYEIR0LrypH1I/I18FeLjnxTqxPe8m/9CNPgqd51F2X6nL9LXC+ywuEqR2nNv58tn+j+ZztfeH7Ndh9p+Hs0mM/8TO4H/jkVfB9fo9+ypZq/wAL5JHyN+qXJHGeAsY/mK/QD+ID/9L8Q9VTz2XU4eYrgDd/suOCDWPV6yvJrZ/LTDRykK6OMqw+ldxbeGtMvLhEYPGHPOxv5ZBoAxNJ8beJdD04aVpl0IbZZXmC+UjEPIFDHLKTyFH5Vi6rq2o63dm+1Wc3E5UJvYAfKvQYUAcV6xY/DvQ7iby5JbnHs6j/ANkr0fSvgj4PvQvnS33PpKg/9p1jHD0ozdSMUpPrbX7z1cRnmY18LHA18ROVKNrQcm4q21o3sreh4pZ/Fn4gWUcUUWrM6QqqIJYYpMKgAUZZCTgAdTmuF1C+uNTvrjUbshp7qRpZCoCgu5ycAcDmvuSw/Zs+HtyB5k2p/hcJ/wDGq66z/ZU+GDrvkk1R+RwblAOfpGDU0sJQpSc6UEm97JI3zPibOMxoww2YYqpVhDWKnOUlHS2ik3bTTQ/O2xsb3VL2HTtOhe5urlxHFFGCzu7HAAAr7q0n4xeHf2edHsfhjc6fJq+pWUAuNTktpVCQ3twS7wnKnLRrtB9+Ooo+MOk6P+zz4d0+5+GNjBZalq8kttJqdwDcXsKBQf3LudsbHPULn0wea+DpZZZ5XnndpJZGLu7kszMxySSeSSeSTXQeGf/Z",
+      "category": "엔터테인먼트",
+      "source": "https://help.netflix.com/ko/node/24926",
+      "note": "한국 기본 멤버십 · 추가 회원 요금 제외",
+      "plans": [
+        {
+          "id": "ads",
+          "name": "광고형 스탠다드 · 1080p",
+          "prices": {
+            "monthly": 7000
+          }
+        },
+        {
+          "id": "standard",
+          "name": "스탠다드 · 1080p",
+          "prices": {
+            "monthly": 13500
+          }
+        },
+        {
+          "id": "premium",
+          "name": "프리미엄 · 4K + HDR",
+          "prices": {
+            "monthly": 17000
+          }
+        }
+      ]
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "aliases": ["스포티파이"],
+      "checkedAt": "2026-12-03",
+      "livePrices": {"individual":{"monthly":"Premium 개인 (?:[0-9]+개월 이용 시 ₩0 체험 기간 종료 후 )?매월 ₩([0-9][0-9,]*)\\s*\\(부가세 포함\\)"},"basic":{"monthly":"Premium 베이직 (?:[0-9]+개월 이용 시 ₩0 체험 기간 종료 후 )?매월 ₩([0-9][0-9,]*)\\s*\\(부가세 포함\\)"},"student":{"monthly":"Premium 학생 (?:[0-9]+개월 이용 시 ₩0 체험 기간 종료 후 )?매월 ₩([0-9][0-9,]*)\\s*\\(부가세 포함\\)"},"duo":{"monthly":"Premium 듀오 (?:[0-9]+개월 이용 시 ₩0 체험 기간 종료 후 )?매월 ₩([0-9][0-9,]*)\\s*\\(부가세 포함\\)"}},
+      "icon": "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",
+      "category": "음악",
+      "source": "https://www.spotify.com/kr-ko/premium/",
+      "note": "부가세 포함 · 무료 체험 제외 · 학생은 자격 확인, 듀오는 동일 주소 조건",
+      "plans": [
+        {
+          "id": "basic",
+          "name": "베이직",
+          "prices": {
+            "monthly": 8690
+          }
+        },
+        {
+          "id": "individual",
+          "name": "개인",
+          "prices": {
+            "monthly": 11990
+          }
+        },
+        {
+          "id": "duo",
+          "name": "듀오 · 2계정",
+          "prices": {
+            "monthly": 17985
+          }
+        },
+        {
+          "id": "student",
+          "name": "학생",
+          "prices": {
+            "monthly": 6600
+          }
+        }
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Premium",
+      "aliases": ["유튜브 프리미엄"],
+      "icon": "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",
+      "category": "엔터테인먼트",
+      "source": "https://www.youtube.com/premium",
+      "note": "공식 제휴사 SK브로드밴드 안내의 기본 요금 기준. iOS·제휴 할인은 실제 청구액을 입력하세요.",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "개인 · 웹 / Android",
+          "prices": {
+            "monthly": 14900
+          }
+        },
+        {
+          "id": "other",
+          "name": "iOS / 기타 제휴 요금제",
+          "prices": {}
+        }
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "aliases": ["노션"],
+      "icon": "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",
+      "category": "생산성",
+      "source": "https://www.notion.com/ko/pricing",
+      "note": "멤버당 표시 가격 · 연간 선택 시 1년 총액 · 세금과 실제 청구액은 별도 확인",
+      "seats": true,
+      "plans": [
+        {
+          "id": "plus",
+          "name": "Plus",
+          "prices": {
+            "monthly": 16800,
+            "yearly": 168000
+          }
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "prices": {
+            "monthly": 36000,
+            "yearly": 360000
+          }
+        }
+      ]
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "aliases": ["피그마"],
+      "icon": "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",
+      "category": "생산성",
+      "source": "https://www.figma.com/pricing/",
+      "note": "USD 표시 가격 · 원화 청구액 직접 입력 · 월간 가격은 미확인",
+      "seats": true,
+      "plans": [
+        {
+          "id": "full",
+          "name": "Professional · Full seat",
+          "currency": "USD",
+          "prices": {
+            "yearly": 192
+          }
+        },
+        {
+          "id": "dev",
+          "name": "Professional · Dev seat",
+          "currency": "USD",
+          "prices": {
+            "yearly": 144
+          }
+        },
+        {
+          "id": "collab",
+          "name": "Professional · Collab seat",
+          "currency": "USD",
+          "prices": {
+            "yearly": 36
+          }
+        }
+      ]
+    },
+    {
+      "id": "naver",
+      "name": "네이버플러스 멤버십",
+      "aliases": ["Naver Plus"],
+      "icon": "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",
+      "category": "쇼핑",
+      "source": "https://nid.naver.com/membership/join",
+      "note": "기본 구독료 · 할인 및 프로모션 제외",
+      "plans": [
+        {
+          "id": "base",
+          "name": "기본 멤버십",
+          "prices": {
+            "monthly": 4900,
+            "yearly": 46800
+          }
+        }
+      ]
+    },
+    {
+      "id": "baemin",
+      "name": "배민클럽",
+      "aliases": ["배달의민족 Baemin"],
+      "icon": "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",
+      "category": "쇼핑",
+      "source": "https://www.baemin.com/",
+      "note": "공식 공개 가격 미확인 · 실제 청구액을 입력하세요.",
+      "plans": [
+        {
+          "id": "base",
+          "name": "기본 멤버십",
+          "prices": {}
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google AI Pro",
+      "aliases": ["구글 AI 프로 제미나이 Gemini"],
+      "icon": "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",
+      "checkedAt": "2026-12-03",
+      "livePrices": {"base":{"monthly":"Google AI Pro \\(5TB\\) ₩([0-9][0-9,]*)/월"}},
+      "category": "생산성",
+      "source": "https://one.google.com/about/plans?hl=ko",
+      "note": "기본 구독료 · 할인 및 프로모션 제외",
+      "plans": [
+        {
+          "id": "base",
+          "name": "Google AI Pro · 5TB",
+          "capacity": "5TB",
+          "prices": {
+            "monthly": 29000
+          }
+        }
+      ]
+    },
+    {
+      "id": "tving",
+      "name": "티빙",
+      "aliases": [
+        "TVING"
+      ],
+      "category": "엔터테인먼트",
+      "source": "https://www.tving.com",
+      "plans": [
+        {
+          "id": "tier-1",
+          "name": "광고형 스탠다드",
+          "prices": {}
+        },
+        {
+          "id": "tier-2",
+          "name": "베이직",
+          "prices": {}
+        },
+        {
+          "id": "tier-3",
+          "name": "스탠다드",
+          "prices": {}
+        },
+        {
+          "id": "tier-4",
+          "name": "프리미엄",
+          "prices": {}
+        }
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "id": "wavve",
+      "name": "웨이브",
+      "aliases": [
+        "Wavve"
+      ],
+      "category": "엔터테인먼트",
+      "source": "https://www.wavve.com",
+      "plans": []
+    },
+    {
+      "id": "watcha",
+      "name": "왓챠",
+      "aliases": [
+        "WATCHA"
+      ],
+      "category": "엔터테인먼트",
+      "source": "https://watcha.com",
+      "plans": []
+    },
+    {
+      "id": "disney",
+      "name": "디즈니+",
+      "aliases": [
+        "Disney Plus 디즈니플러스"
+      ],
+      "category": "엔터테인먼트",
+      "source": "https://www.disneyplus.com/ko-kr",
+      "plans": [
+        {
+          "id": "standard",
+          "name": "스탠다드",
+          "prices": {
+            "monthly": 11500,
+            "yearly": 115000
+          }
+        },
+        {
+          "id": "premium",
+          "name": "프리미엄",
+          "prices": {
+            "monthly": 16500,
+            "yearly": 165000
+          }
+        },
+        {
+          "id": "ads",
+          "name": "광고형 스탠다드",
+          "prices": {
+            "monthly": 7000
+          }
+        },
+        {
+          "id": "double",
+          "name": "디즈니+ · 티빙 번들",
+          "prices": {
+            "monthly": 18000
+          },
+          "benefits": [
+            {
+              "id": "티빙",
+              "name": "티빙",
+              "aliases": [
+                "티빙"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "triple",
+          "name": "디즈니+ · 티빙 · 웨이브 번들",
+          "prices": {
+            "monthly": 21500
+          },
+          "benefits": [
+            {
+              "id": "티빙",
+              "name": "티빙",
+              "aliases": [
+                "티빙"
+              ]
+            },
+            {
+              "id": "웨이브",
+              "name": "웨이브",
+              "aliases": [
+                "웨이브"
+              ]
+            }
+          ]
+        }
+      ],
+      "checkedAt": "2026-12-03",
+      "livePrices": {
+        "standard": {
+          "monthly": "디즈니\\+ 스탠다드: 월 ₩([0-9][0-9,]*)",
+          "yearly": "디즈니\\+ 스탠다드: 월 ₩[0-9,]+ / 연 ₩([0-9][0-9,]*)"
+        },
+        "premium": {
+          "monthly": "디즈니\\+ 프리미엄: 월 ₩([0-9][0-9,]*)",
+          "yearly": "디즈니\\+ 프리미엄: 월 ₩[0-9,]+ / 연 ₩([0-9][0-9,]*)"
+        },
+        "ads": {
+          "monthly": "디즈니\\+ 광고형 스탠다드: 월 ₩([0-9][0-9,]*)"
+        },
+        "double": {
+          "monthly": "디즈니\\+ 티빙 번들은 월 ([0-9][0-9,]*)원"
+        },
+        "triple": {
+          "monthly": "디즈니\\+ 티빙 웨이브 번들은 월 ([0-9][0-9,]*)원"
+        }
+      }
+    },
+    {
+      "id": "coupang",
+      "name": "쿠팡 와우 멤버십",
+      "aliases": [
+        "Coupang WOW 쿠팡플레이"
+      ],
+      "category": "쇼핑",
+      "source": "https://www.coupang.com/np/coupangbenefit",
+      "plans": []
+    },
+    {
+      "id": "appletv",
+      "name": "Apple TV",
+      "aliases": [
+        "애플티비 애플TV Apple TV+"
+      ],
+      "category": "엔터테인먼트",
+      "source": "https://www.apple.com/kr/apple-tv/",
+      "plans": [
+        {
+          "id": "monthly",
+          "name": "월간",
+          "prices": {
+            "monthly": 6500
+          }
+        }
+      ],
+      "checkedAt": "2026-12-03",
+      "livePrices": {
+        "monthly": {
+          "monthly": "7일 무료 체험 ₩([0-9][0-9,]*)\\s*/월"
+        }
+      }
+    },
+    {
+      "id": "laftel",
+      "name": "라프텔",
+      "aliases": [
+        "Laftel"
+      ],
+      "category": "엔터테인먼트",
+      "source": "https://laftel.net",
+      "plans": []
+    },
+    {
+      "id": "melon",
+      "name": "멜론",
+      "aliases": [
+        "Melon"
+      ],
+      "category": "음악",
+      "source": "https://www.melon.com/buy/pamphlet/all.htm",
+      "checkedAt": "2026-12-03",
+      "livePrices": {"plus":{"monthly":"스트리밍 플러스 정기결제 이용권 자세히 알기 무제한 듣기 \\+ 오프라인 재생 ([0-9][0-9,]*)원"},"club":{"monthly":"스트리밍클럽 정기결제 이용권 자세히 알기 무제한 듣기 ([0-9][0-9,]*)원"},"mobile":{"monthly":"모바일 스트리밍클럽 정기결제 이용권 자세히 알기 모바일 무제한 듣기 ([0-9][0-9,]*)원"}},
+      "plans": [
+        {
+          "id": "plus",
+          "name": "스트리밍 플러스",
+          "prices": {
+            "monthly": 11990
+          }
+        },
+        {
+          "id": "club",
+          "name": "스트리밍클럽",
+          "prices": {
+            "monthly": 8690
+          }
+        },
+        {
+          "id": "mobile",
+          "name": "모바일 스트리밍클럽",
+          "prices": {
+            "monthly": 7590
+          }
+        }
+      ]
+    },
+    {
+      "id": "genie",
+      "name": "지니뮤직",
+      "aliases": [
+        "Genie Music"
+      ],
+      "category": "음악",
+      "source": "https://www.genie.co.kr/buy/recommend",
+      "plans": [
+        {
+          "id": "teen",
+          "name": "지니 틴틴 · 만 14~18세",
+          "prices": {
+            "monthly": 3960
+          }
+        },
+        {
+          "id": "millie",
+          "name": "지니 × 밀리의 서재",
+          "prices": {
+            "monthly": 13498
+          },
+          "benefits": [
+            {
+              "id": "millie",
+              "name": "밀리의 서재",
+              "aliases": [
+                "밀리의 서재"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "data",
+          "name": "데이터 세이프 음악감상 · 할인",
+          "prices": {
+            "monthly": 9900
+          }
+        }
+      ],
+      "checkedAt": "2026-12-03",
+      "note": "할인 적용 자격과 기간은 공식 가입 화면에서 확인하세요.",
+      "livePrices": {
+        "teen": {
+          "monthly": "지니 틴틴 만 14세 ~ 만 18세까지 매달 할인 혜택 ([0-9][0-9,]*)\\s*원"
+        },
+        "millie": {
+          "monthly": "지니 x 밀리의 서재 음악과 독서를 한 번에! [0-9,]+원 ([0-9][0-9,]*)\\s*원"
+        },
+        "data": {
+          "monthly": "데이터 세이프 음악감상 언제 어디서나 데이터 소모 없이 무제한 음악감상! 매월 할인 [0-9,]+원 ([0-9][0-9,]*)\\s*원"
+        }
+      }
+    },
+    {
+      "id": "flo",
+      "name": "플로",
+      "aliases": [
+        "FLO"
+      ],
+      "category": "음악",
+      "source": "https://www.music-flo.com",
+      "plans": []
+    },
+    {
+      "id": "bugs",
+      "name": "벅스",
+      "aliases": [
+        "Bugs"
+      ],
+      "category": "음악",
+      "source": "https://music.bugs.co.kr/pay/recommend",
+      "plans": []
+    },
+    {
+      "id": "vibe",
+      "name": "네이버 바이브",
+      "aliases": [
+        "NAVER VIBE"
+      ],
+      "category": "음악",
+      "source": "https://vibe.naver.com",
+      "plans": []
+    },
+    {
+      "id": "applemusic",
+      "name": "Apple Music",
+      "aliases": [
+        "애플뮤직"
+      ],
+      "category": "음악",
+      "source": "https://www.apple.com/kr/apple-music/",
+      "plans": [
+        {
+          "id": "personal",
+          "name": "개인",
+          "prices": {
+            "monthly": 8900
+          }
+        },
+        {
+          "id": "family",
+          "name": "가족",
+          "prices": {
+            "monthly": 13500
+          }
+        }
+      ],
+      "checkedAt": "2026-12-03",
+      "livePrices": {
+        "personal": {
+          "monthly": "개인 ₩([0-9][0-9,]*)\\s*/월"
+        },
+        "family": {
+          "monthly": "가족 ₩([0-9][0-9,]*)\\s*/월"
+        }
+      }
+    },
+    {
+      "id": "ytmusic",
+      "name": "YouTube Music Premium",
+      "aliases": [
+        "유튜브뮤직 프리미엄"
+      ],
+      "category": "음악",
+      "source": "https://www.youtube.com/musicpremium",
+      "plans": []
+    },
+    {
+      "id": "millie",
+      "name": "밀리의 서재",
+      "aliases": [
+        "Millie 밀리의서재"
+      ],
+      "category": "도서",
+      "source": "https://www.millie.co.kr",
+      "plans": []
+    },
+    {
+      "id": "ridiselect",
+      "name": "리디셀렉트",
+      "aliases": [
+        "RIDI Select"
+      ],
+      "category": "도서",
+      "source": "https://select.ridibooks.com",
+      "plans": []
+    },
+    {
+      "id": "yes24",
+      "name": "예스24 크레마클럽",
+      "aliases": [
+        "YES24 크레마클럽"
+      ],
+      "category": "도서",
+      "source": "https://cremaclub.yes24.com",
+      "plans": []
+    },
+    {
+      "id": "sam",
+      "name": "교보문고 sam",
+      "aliases": [
+        "교보샘 Kyobo"
+      ],
+      "category": "도서",
+      "source": "https://sam.kyobobook.co.kr",
+      "plans": []
+    },
+    {
+      "id": "longblack",
+      "name": "롱블랙",
+      "aliases": [
+        "LongBlack"
+      ],
+      "category": "도서",
+      "source": "https://www.longblack.co",
+      "plans": []
+    },
+    {
+      "id": "mybox",
+      "name": "네이버 MYBOX",
+      "aliases": [
+        "마이박스 Naver"
+      ],
+      "category": "클라우드",
+      "source": "https://mybox.naver.com",
+      "plans": []
+    },
+    {
+      "id": "googleone",
+      "name": "Google One",
+      "aliases": [
+        "구글원 구글드라이브"
+      ],
+      "category": "클라우드",
+      "source": "https://one.google.com/about/plans?hl=ko",
+      "checkedAt": "2026-12-03",
+      "livePrices": {"basic":{"monthly":"Basic \\(100GB\\) ₩([0-9][0-9,]*)/월"},"plus":{"monthly":"Google AI Plus \\(2TB\\) ₩([0-9][0-9,]*)/월"}},
+      "plans": [
+        {
+          "id": "basic",
+          "name": "Basic · 100GB",
+          "prices": {
+            "monthly": 2400
+          }
+        },
+        {
+          "id": "plus",
+          "name": "Google AI Plus · 2TB",
+          "prices": {
+            "monthly": 11900
+          }
+        }
+      ]
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "aliases": [
+        "드롭박스"
+      ],
+      "category": "클라우드",
+      "source": "https://www.dropbox.com/plans",
+      "plans": []
+    },
+    {
+      "id": "ms365",
+      "name": "Microsoft 365",
+      "aliases": [
+        "마이크로소프트 오피스 원드라이브"
+      ],
+      "category": "생산성",
+      "source": "https://www.microsoft.com/ko-kr/microsoft-365/buy/compare-all-microsoft-365-products",
+      "checkedAt": "2026-12-03",
+      "plans": [
+        {
+          "id": "personal",
+          "name": "Personal",
+          "prices": {
+            "monthly": 12500,
+            "yearly": 125000
+          }
+        },
+        {
+          "id": "family",
+          "name": "Family",
+          "prices": {
+            "monthly": 15500,
+            "yearly": 155000
+          }
+        },
+        {
+          "id": "premium",
+          "name": "Premium",
+          "prices": {
+            "monthly": 29000,
+            "yearly": 290000
+          }
+        }
+      ]
+    },
+    {
+      "id": "adobe",
+      "name": "Adobe Creative Cloud",
+      "aliases": [
+        "어도비 크리에이티브 클라우드"
+      ],
+      "category": "생산성",
+      "source": "https://www.adobe.com/kr/creativecloud/plans.html",
+      "plans": []
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "aliases": [
+        "캔바"
+      ],
+      "category": "생산성",
+      "source": "https://www.canva.com/ko_kr/pricing/",
+      "plans": []
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "aliases": [
+        "챗지피티 챗GPT 오픈AI"
+      ],
+      "category": "생산성",
+      "source": "https://chatgpt.com/pricing",
+      "plans": []
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "aliases": [
+        "클로드 앤트로픽"
+      ],
+      "category": "생산성",
+      "source": "https://claude.com/pricing",
+      "plans": []
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "aliases": [
+        "퍼플렉시티"
+      ],
+      "category": "생산성",
+      "source": "https://www.perplexity.ai/pro",
+      "plans": []
+    },
+    {
+      "id": "github",
+      "name": "GitHub Copilot",
+      "aliases": [
+        "깃허브 코파일럿"
+      ],
+      "category": "생산성",
+      "source": "https://github.com/features/copilot/plans",
+      "plans": []
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "aliases": [
+        "줌"
+      ],
+      "category": "생산성",
+      "source": "https://www.zoom.com/ko/products/virtual-meetings/",
+      "plans": []
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "aliases": [
+        "슬랙"
+      ],
+      "category": "생산성",
+      "source": "https://slack.com/intl/ko-kr/pricing",
+      "plans": []
+    },
+    {
+      "id": "appleone",
+      "name": "Apple One",
+      "aliases": [
+        "애플원"
+      ],
+      "category": "엔터테인먼트",
+      "source": "https://www.apple.com/kr/apple-one/",
+      "plans": [
+        {
+          "id": "personal",
+          "name": "개인",
+          "prices": {
+            "monthly": 14900
+          },
+          "benefits": [
+            {
+              "id": "iCloud+ 50GB",
+              "name": "iCloud+ 50GB",
+              "aliases": [
+                "iCloud+ 50GB"
+              ]
+            },
+            {
+              "id": "Apple TV",
+              "name": "Apple TV",
+              "aliases": [
+                "Apple TV"
+              ]
+            },
+            {
+              "id": "Apple Music",
+              "name": "Apple Music",
+              "aliases": [
+                "Apple Music"
+              ]
+            },
+            {
+              "id": "Apple Arcade",
+              "name": "Apple Arcade",
+              "aliases": [
+                "Apple Arcade"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "가족",
+          "prices": {
+            "monthly": 20900
+          },
+          "benefits": [
+            {
+              "id": "iCloud+ 200GB",
+              "name": "iCloud+ 200GB",
+              "aliases": [
+                "iCloud+ 200GB"
+              ]
+            },
+            {
+              "id": "Apple TV",
+              "name": "Apple TV",
+              "aliases": [
+                "Apple TV"
+              ]
+            },
+            {
+              "id": "Apple Music",
+              "name": "Apple Music",
+              "aliases": [
+                "Apple Music"
+              ]
+            },
+            {
+              "id": "Apple Arcade",
+              "name": "Apple Arcade",
+              "aliases": [
+                "Apple Arcade"
+              ]
+            }
+          ]
+        }
+      ],
+      "checkedAt": "2026-12-03",
+      "livePrices": {
+        "personal": {
+          "monthly": "개인 ₩([0-9][0-9,]*)\\s*/월"
+        },
+        "family": {
+          "monthly": "가족 ₩([0-9][0-9,]*)\\s*/월"
+        }
+      }
+    },
+    {
+      "id": "arcade",
+      "name": "Apple Arcade",
+      "aliases": [
+        "애플아케이드"
+      ],
+      "category": "게임",
+      "source": "https://www.apple.com/kr/apple-arcade/",
+      "plans": [
+        {
+          "id": "monthly",
+          "name": "월간 · 가족 공유",
+          "prices": {
+            "monthly": 6500
+          }
+        }
+      ],
+      "checkedAt": "2026-12-03",
+      "livePrices": {
+        "monthly": {
+          "monthly": "Apple Arcade는 월 ([0-9][0-9,]*)원"
+        }
+      }
+    },
+    {
+      "id": "psplus",
+      "name": "PlayStation Plus",
+      "aliases": [
+        "플레이스테이션 플스 PS플러스"
+      ],
+      "category": "게임",
+      "source": "https://www.playstation.com/ko-kr/ps-plus/",
+      "plans": [
+        {
+          "id": "tier-1",
+          "name": "에센셜",
+          "prices": {}
+        },
+        {
+          "id": "tier-2",
+          "name": "스페셜",
+          "prices": {}
+        },
+        {
+          "id": "tier-3",
+          "name": "프리미엄",
+          "prices": {}
+        }
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "id": "xbox",
+      "name": "Xbox Game Pass",
+      "aliases": [
+        "엑스박스 게임패스"
+      ],
+      "category": "게임",
+      "source": "https://www.xbox.com/ko-KR/xbox-game-pass",
+      "plans": []
+    },
+    {
+      "id": "nintendo",
+      "name": "Nintendo Switch Online",
+      "aliases": [
+        "닌텐도 스위치 온라인"
+      ],
+      "category": "게임",
+      "source": "https://www.nintendo.com/kr/hardware/switch/onlineservice/pricing/index.html",
+      "plans": [
+        {
+          "id": "tier-1",
+          "name": "개인 플랜",
+          "prices": {}
+        },
+        {
+          "id": "tier-2",
+          "name": "패밀리 플랜",
+          "prices": {}
+        },
+        {
+          "id": "tier-3",
+          "name": "추가 팩 · 개인",
+          "prices": {}
+        },
+        {
+          "id": "tier-4",
+          "name": "추가 팩 · 패밀리",
+          "prices": {}
+        }
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "id": "duolingo",
+      "name": "듀오링고",
+      "aliases": [
+        "Duolingo"
+      ],
+      "category": "교육",
+      "source": "https://www.duolingo.com/super",
+      "plans": []
+    },
+    {
+      "id": "speak",
+      "name": "스픽",
+      "aliases": [
+        "Speak"
+      ],
+      "category": "교육",
+      "source": "https://www.speak.com/ko",
+      "plans": []
+    },
+    {
+      "id": "class101",
+      "name": "클래스101+",
+      "aliases": [
+        "CLASS101 클래스원오원"
+      ],
+      "category": "교육",
+      "source": "https://class101.net/ko",
+      "plans": []
+    },
+    {
+      "id": "yogiyo",
+      "name": "요기패스X",
+      "aliases": [
+        "요기요 Yogiyo"
+      ],
+      "category": "쇼핑",
+      "source": "https://www.yogiyo.co.kr",
+      "plans": []
+    },
+    {
+      "id": "uberone",
+      "name": "Uber One",
+      "aliases": [
+        "우버원"
+      ],
+      "category": "기타",
+      "source": "https://www.uber.com/kr/ko/u/uber-one/",
+      "plans": []
+    }
+  ],
+  "bundles": [
+    {
+      "id": "naver",
+      "name": "네이버플러스 멤버십",
+      "shortName": "네이버플러스",
+      "mark": "N",
+      "color": "naver",
+      "category": "쇼핑",
+      "prices": {
+        "monthly": 4900,
+        "yearly": 46800
+      },
+      "checkedAt": "2026-10-01",
+      "description": "기본 혜택에 콘텐츠 하나, 라이프 혜택까지",
+      "note": "디지털 콘텐츠는 매월 하나를 선택합니다. Uber One은 콘텐츠 선택과 별도로 연동할 수 있는 12개월 무료 혜택입니다. 실제 서비스 연동은 각 제공사에서 진행하세요.",
+      "included": [
+        {
+          "id": "mybox",
+          "name": "MYBOX 80GB",
+          "detail": "기본 제공 저장공간",
+          "aliases": [
+            "mybox",
+            "네이버클라우드"
+          ]
+        },
+        {
+          "id": "cookies10",
+          "name": "웹툰 쿠키 10개",
+          "detail": "매월 기본 제공"
+        }
+      ],
+      "groups": [
+        {
+          "id": "content",
+          "title": "디지털 콘텐츠 고르기",
+          "hint": "택 1 · 멤버십 요금에 포함",
+          "options": [
+            {
+              "id": "none",
+              "name": "아직 선택하지 않았어요",
+              "benefits": []
+            },
+            {
+              "id": "netflix",
+              "name": "넷플릭스 광고형 스탠다드",
+              "detail": "광고형 요금제 · 계정 연동 필요",
+              "benefits": [
+                {
+                  "id": "netflix",
+                  "name": "Netflix 광고형 스탠다드",
+                  "aliases": [
+                    "netflix",
+                    "넷플릭스"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "spotify",
+              "name": "스포티파이 프리미엄 베이직",
+              "benefits": [
+                {
+                  "id": "spotify",
+                  "name": "Spotify 프리미엄 베이직",
+                  "aliases": [
+                    "spotify",
+                    "스포티파이"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xbox",
+              "name": "Xbox PC Game Pass",
+              "benefits": [
+                {
+                  "id": "xbox",
+                  "name": "Xbox PC Game Pass",
+                  "aliases": [
+                    "pc game pass",
+                    "게임패스"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "series",
+              "name": "네이버 시리즈 쿠키 49개",
+              "benefits": [
+                {
+                  "id": "series",
+                  "name": "시리즈 쿠키 49개"
+                }
+              ]
+            },
+            {
+              "id": "webtoon",
+              "name": "네이버 웹툰 쿠키 49개",
+              "benefits": [
+                {
+                  "id": "webtoon",
+                  "name": "웹툰 쿠키 49개"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "optional": [
+        {
+          "id": "uber",
+          "name": "Uber One",
+          "detail": "연동 후 12개월 무료 · 종료 후 자동 결제 여부 확인",
+          "durationMonths": 12,
+          "aliases": [
+            "uber one",
+            "우버원",
+            "우버 원"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "네이버 요금·콘텐츠 안내",
+          "url": "https://nid.naver.com/membership/join"
+        },
+        {
+          "label": "네이버 × Uber 혜택",
+          "url": "https://mkt.naver.com/membership_uber"
+        },
+        {
+          "label": "Uber 무료 혜택 종료 안내",
+          "url": "https://help.uber.com/ko-KR/riders/article/naver-plus-membership-uber-one-benefit-immediate-cancellation-and-automatic-payment-refund?nodeId=a9bb83e3-65f9-45b5-a579-12842dba0810"
+        }
+      ]
+    },
+    {
+      "id": "baemin",
+      "name": "배민클럽",
+      "shortName": "배민클럽",
+      "mark": "배",
+      "color": "baemin",
+      "category": "쇼핑",
+      "checkedAt": "2026-10-01",
+      "description": "일반 멤버십 또는 유튜브 결합상품",
+      "note": "유튜브는 일반 배민클럽에 무조건 무료로 붙는 혜택이 아닌 별도 결합상품입니다. 제휴 여부는 YouTube 공식 안내에서 확인했습니다. 현재 가격·가입 조건은 배민 앱에서 확인하고 결합상품 전체 결제액을 입력하세요.",
+      "included": [
+        {
+          "id": "delivery",
+          "name": "배민클럽 배달 혜택",
+          "detail": "대상 가게·지역 및 주문 조건 적용"
+        }
+      ],
+      "groups": [
+        {
+          "id": "plan",
+          "title": "이용 중인 상품 고르기",
+          "hint": "택 1 · 결합상품은 총 결제액 입력",
+          "options": [
+            {
+              "id": "basic",
+              "name": "배민클럽 일반",
+              "benefits": []
+            },
+            {
+              "id": "youtube",
+              "name": "배민클럽 + YouTube Premium",
+              "detail": "별도 결합상품 · 현재 요금은 앱에서 확인",
+              "benefits": [
+                {
+                  "id": "youtube",
+                  "name": "YouTube Premium",
+                  "aliases": [
+                    "youtube premium",
+                    "유튜브프리미엄",
+                    "유튜브 프리미엄"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "optional": [],
+      "sources": [
+        {
+          "label": "배민클럽 공식 안내",
+          "url": "https://www.baemin.com/"
+        },
+        {
+          "label": "YouTube 공식 제휴사 목록",
+          "url": "https://support.google.com/youtube/answer/9927383?hl=ko"
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google AI Pro",
+      "shortName": "Google AI Pro",
+      "mark": "✦",
+      "color": "google",
+      "category": "생산성",
+      "checkedAt": "2026-10-01",
+      "description": "Gemini와 Google One 저장공간을 함께",
+      "note": "공식 안내 기준 저장공간은 5GB가 아닌 5TB입니다. Google Drive·Gmail·Google 포토가 함께 사용하는 총 용량입니다. 프로모션·결제 경로에 따른 실제 결제액을 입력하세요.",
+      "included": [
+        {
+          "id": "gemini",
+          "name": "Gemini Pro 기능",
+          "detail": "유료 AI 기능 및 높은 사용량 한도",
+          "aliases": [
+            "gemini",
+            "제미나이"
+          ]
+        },
+        {
+          "id": "storage",
+          "name": "Google One 스토리지 5TB",
+          "detail": "Drive · Gmail · Google 포토 공용",
+          "aliases": [
+            "google one",
+            "google drive",
+            "구글드라이브",
+            "구글 드라이브",
+            "구글원"
+          ]
+        },
+        {
+          "id": "workspace-ai",
+          "name": "Gmail·Docs의 Gemini",
+          "detail": "지원 언어·지역 제한 적용"
+        }
+      ],
+      "groups": [],
+      "optional": [],
+      "sources": [
+        {
+          "label": "Google AI Pro 공식 혜택",
+          "url": "https://gemini.google/kr/subscriptions/"
+        },
+        {
+          "label": "Google One 요금제 안내",
+          "url": "https://one.google.com/intl/ko_kr/about/google-ai-plans/"
+        }
+      ]
+    }
+  ]
+}
