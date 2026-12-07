@@ -14,6 +14,7 @@ Future<void> showComparison(WidgetTester tester, int amount) =>
 void main() {
   testWidgets('sample total shows independent affordable quantities', (tester) async {
     await showComparison(tester, 80100);
+    await tester.pumpAndSettle();
     expect(find.text('80,100원, 구독 말고 여기에 썼다면?'), findsOneWidget);
     expect(find.text('🍚 식사 8끼'), findsOneWidget);
     expect(find.text('☕ 커피 17잔'), findsOneWidget);
@@ -35,7 +36,7 @@ void main() {
 
   testWidgets('zero total does not suggest unused spending', (tester) async {
     await showComparison(tester, 0);
-    expect(find.text('이번 달 결제 예정액은 0원이에요'), findsOneWidget);
+    expect(find.text('0원 · 이번 달 결제 예정'), findsOneWidget);
     expect(find.textContaining('안 쓰는 구독'), findsNothing);
     expect(find.textContaining('🍚 식사'), findsNothing);
   });

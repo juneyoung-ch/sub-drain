@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
+import 'widgets/toss_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
@@ -16,13 +18,15 @@ import 'launch_animation.dart';
 import 'money_book.dart';
 import 'money_editor.dart';
 import 'money_sections.dart';
+import 'subscription_icon.dart';
+import 'online_catalog.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const SubdrainApp());
 }
 
-const sage = Color(0xff536c59);
+const sage = Color(0xff3182f6);
 String won(num n) => '${NumberFormat('#,###', 'ko_KR').format(n)}원';
 
 class SubdrainApp extends StatelessWidget {
@@ -36,23 +40,7 @@ class SubdrainApp extends StatelessWidget {
         locale: const Locale('ko'),
         supportedLocales: const [Locale('ko')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: sage,
-            surface: const Color(0xfffaf9f4),
-          ),
-          scaffoldBackgroundColor: const Color(0xfff2f2e9),
-          appBarTheme: const AppBarTheme(backgroundColor: Color(0xfff2f2e9)),
-          inputDecorationTheme: const InputDecorationTheme(
-            border: OutlineInputBorder(),
-            filled: true,
-          ),
-          cardTheme: const CardThemeData(
-            elevation: 0,
-            margin: EdgeInsets.only(bottom: 14),
-          ),
-        ),
+        theme: tossTheme(),
         home: LaunchAnimation(
           firstFrameReady: firstFrameReady,
           child: const Home(),
@@ -104,7 +92,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       );
       final p = await SharedPreferences.getInstance();
       final raw = p.getString('subdrain-v1');
-      final loaded = raw == null ? demoData() : AppData.decode(raw);
+      final loaded = raw == null ? demoData() : AppData.decode(raw, recoverRecords: true);
       final moneyRaw = p.getString(MoneyBook.storageKey);
       final loadedMoney = moneyRaw == null ? MoneyBook() : MoneyBook.decode(moneyRaw);
       if (!mounted) return;
@@ -169,7 +157,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     MoneyRecord? record,
     String? category,
   }) async {
-    await Navigator.of(context).push<void>(MaterialPageRoute(
+    await Navigator.of(context).push<void>(TossPageRoute(
       builder: (_) => MoneyEditor(
         kind: kind,
         month: month,
@@ -182,21 +170,50 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     ));
   }
 
+  Future<Catalog> catalogForEditor() async {
+    const key = 'service-catalog-v1';
+    try {
+      final raw = await fetchCatalogText(catalogUrl, maxBytes: 1000000);
+      final updated = decodeOnlineCatalog(raw, bundled: catalog);
+      await prefs?.setString(key, raw);
+      return updated;
+    } catch (_) {
+      final cached = prefs?.getString(key);
+      if (cached != null) {
+        try {
+          return decodeOnlineCatalog(cached, bundled: catalog);
+        } catch (_) {
+          // An unreadable cached catalog can be replaced on the next visit.
+        }
+      }
+      return catalog!;
+    }
+  }
+
   Future<void> edit([Subscription? sub]) async {
+    final latest = catalogForEditor();
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => SubscriptionEditor(
-          catalog: catalog!,
-          subscription: sub,
-          others: data.subs,
-          onSave: (result) async {
-            final next = data.subs.where((s) => s.id != sub?.id).toList();
-            if (result.subscription != null) next.add(result.subscription!);
-            final ok = await save(
-              AppData(subs: next, dismissed: data.dismissed, demo: data.demo),
+      TossPageRoute(
+        builder: (_) => FutureBuilder<Catalog>(
+          future: latest,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+            return SubscriptionEditor(
+              catalog: snapshot.requireData,
+              subscription: sub,
+              others: data.subs,
+              onSave: (result) async {
+                final next = data.subs.where((s) => s.id != sub?.id).toList();
+                if (result.subscription != null) next.add(result.subscription!);
+                final ok = await save(
+                  data.copyWith(subs: next),
             );
             if (ok) message(result.delete ? '구독을 삭제했어요.' : '구독 정보를 저장했어요.');
             return ok;
+          },
+            );
           },
         ),
       ),
@@ -204,29 +221,37 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   Future<void> clearDemo() async {
-    final ok = await showDialog<bool>(
+    final ok = await showTossBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => TossSheetContent(
         title: const Text('목록을 비우고 새로 시작할까요?'),
         content: const Text('직접 추가한 구독도 함께 삭제됩니다. 필요하면 먼저 JSON을 내보내 주세요.'),
         actions: [
-          TextButton(
+          TossButton.text(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
+            child: const Text('돌아갈게요'),
           ),
-          FilledButton(
+          TossButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('모두 비우기'),
+            child: const Text('모두 비울게요'),
           ),
         ],
       ),
     );
-    if (ok == true) await save(AppData());
+    if (ok == true) await save(AppData(recoverySubs: data.recoverySubs));
   }
 
   List<Subscription> get payments =>
       data.subs.where((s) => s.due(month) != null).toList()
         ..sort((a, b) => a.due(month)!.compareTo(b.due(month)!));
+  Future<void> shareApk() async {
+    try {
+      await const MethodChannel('subdrain/apk').invokeMethod<void>('share');
+    } on PlatformException catch (e) {
+      message(e.message ?? 'APK 공유를 열 수 없어요.');
+    }
+  }
+
   Future<void> export({required bool share, Rect? origin}) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -283,7 +308,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(error!),
-                FilledButton(onPressed: load, child: const Text('다시 시도')),
+                TossButton(onPressed: load, child: const Text('다시 시도')),
               ],
             ),
           ),
@@ -298,34 +323,47 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         ),
         actions: [
           Builder(
-            builder: (buttonContext) => PopupMenuButton<String>(
-              tooltip: 'JSON 내보내기',
+            builder: (buttonContext) => TossIconButton(
+              tooltip: '공유 및 내보내기',
               icon: const Icon(Icons.ios_share),
-              onSelected: (v) {
+              onPressed: () async {
                 final box = buttonContext.findRenderObject() as RenderBox?;
-                export(
-                  share: v == 'share',
-                  origin: box == null
-                      ? null
-                      : box.localToGlobal(Offset.zero) & box.size,
+                final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+                final action = await showTossBottomSheet<String>(
+                  context: context,
+                  builder: (sheetContext) => TossSheetContent(
+                    title: const Text('어떻게 공유할까요?'),
+                    content: const Text('앱 설치 파일이나 기록을 공유할 수 있어요.'),
+                    actions: [
+                      if (Platform.isAndroid)
+                        TossButton.text(onPressed: () => Navigator.pop(sheetContext, 'apk'), child: const Text('앱 설치 파일(APK) 공유')),
+                      TossButton.text(onPressed: () => Navigator.pop(sheetContext, 'share'), child: const Text('JSON 파일 공유')),
+                      TossButton.text(onPressed: () => Navigator.pop(sheetContext, 'save'), child: const Text('JSON 파일 저장')),
+                    ],
+                  ),
                 );
+                if (action == null || !mounted) return;
+                if (action == 'apk') {
+                  await shareApk();
+                } else {
+                  await export(share: action == 'share', origin: origin);
+                }
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'share', child: Text('JSON 파일 공유')),
-                PopupMenuItem(value: 'save', child: Text('JSON 파일 저장')),
-              ],
             ),
           ),
         ],
       ),
       floatingActionButton: page == 1
-          ? FloatingActionButton.extended(
+          ? Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TossButton.icon(
               onPressed: busy ? null : () => edit(),
               label: const Text('구독 추가'),
               icon: const Icon(Icons.add),
-            )
+            ),
+          )
           : null,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: TossNavigationBar(
         selectedIndex: page,
         onDestinationSelected: (v) => setState(() {
           page = v;
@@ -336,8 +374,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         }),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            label: '대시보드',
+            icon: Icon(Icons.home_outlined),
+            label: '홈',
           ),
           NavigationDestination(
             icon: Icon(Icons.subscriptions_outlined),
@@ -354,11 +392,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1120),
+              constraints: const BoxConstraints(maxWidth: 1120),
             child: ListView(
               key: PageStorageKey('home-tab-$page'),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
-              children: [
+              children: tossStaggered([
+                if (page == 0) availableAmount(),
                 if (page >= 2) ...[
                   Text(
                     page == 2 ? '내 고정지출' : '내 급여',
@@ -368,13 +407,21 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                 ],
                 if (page != 0)
                   monthSelector(month, (value) => setState(() => month = value)),
+                if (page <= 1 && data.recoverySubs.isNotEmpty)
+                  Card(
+                    child: TossListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text('확인이 필요한 구독 ${data.recoverySubs.length}건'),
+                      subtitle: const Text('이 항목은 지출 합계에서 제외했어요. 상단의 JSON 내보내기로 원본을 저장할 수 있어요.'),
+                    ),
+                  ),
                 if (page <= 1) stats(),
                 if (page == 1 && data.demo)
                   Card(
-                    child: ListTile(
+                    child: TossListTile(
                       title: const Text('샘플 데이터로 둘러보고 있어요'),
                       subtitle: const Text('요금표와 다를 수 있는 예시 금액입니다.'),
-                      trailing: TextButton(
+                      trailing: TossButton.text(
                         onPressed: busy ? null : clearDemo,
                         child: const Text('비우고 시작'),
                       ),
@@ -409,7 +456,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                     onAdd: (kind) => editMoney(kind),
                     onEdit: (record) => editMoney(record.kind, record: record),
                   ),
-              ],
+              ]),
             ),
           ),
         ),
@@ -419,7 +466,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   Widget monthSelector(DateTime selected, ValueChanged<DateTime> onChange) => Row(
     children: [
-      IconButton(
+      TossIconButton(
         tooltip: '이전 달',
         onPressed: () => onChange(DateTime(selected.year, selected.month - 1)),
         icon: const Icon(Icons.chevron_left),
@@ -429,12 +476,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       )),
-      IconButton(
+      TossIconButton(
         tooltip: '다음 달',
         onPressed: () => onChange(DateTime(selected.year, selected.month + 1)),
         icon: const Icon(Icons.chevron_right),
       ),
-      TextButton(
+      TossButton.text(
         onPressed: () {
           final now = DateTime.now();
           onChange(DateTime(now.year, now.month));
@@ -443,6 +490,24 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       ),
     ],
   );
+
+  Widget availableAmount() {
+    final now = DateTime.now();
+    final income = moneyBook.total(MoneyKind.income, now);
+    final savings = moneyBook.total(MoneyKind.saving, now);
+    final subscriptions = data.total(now);
+    final expenses = moneyBook.total(MoneyKind.fixedExpense, now);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: metric(
+        '이번 달 사용 가능 금액',
+        income - savings - subscriptions - expenses,
+        '급여·수입 ${won(income)} − 저축 ${won(savings)}\n'
+        '− 구독료 ${won(subscriptions)} − 고정지출 ${won(expenses)}',
+        width: null,
+      ),
+    );
+  }
 
   Widget stats() {
     final previous = data.total(DateTime(month.year, month.month - 1));
@@ -456,13 +521,14 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         children: [
           Expanded(child: metric(
             isCurrent ? '이번 달 결제 예정' : '${month.month}월 결제 예정',
-            won(data.total(month)),
+            data.total(month),
             '지난달 대비 ${delta >= 0 ? '+' : ''}${won(delta)}',
             width: null,
           )),
           const SizedBox(width: 12),
           Expanded(child: metric(
-            '구독 중인 서비스', '${data.subs.length}개', '나의 일상을 채우는 구독',
+            '구독 중인 서비스', data.subs.length, '나의 일상을 채우는 구독',
+            suffix: '개',
             width: null,
           )),
         ],
@@ -472,23 +538,25 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   Widget metric(
     String title,
-    String value,
+    num value,
     String note, {
+    String suffix = '원',
     double? width = 310,
   }) => SizedBox(
         width: width,
         child: Card(
-          color: const Color(0xffe4eadf),
+          color: Colors.white,
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title),
                 const SizedBox(height: 12),
-                Text(
+                TossRollingNumber(
                   value,
+                  suffix: suffix,
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -531,13 +599,14 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       ),
       const SizedBox(height: 10),
       SingleChildScrollView(
+        key: const PageStorageKey('subscription-categories'),
         scrollDirection: Axis.horizontal,
         child: Row(
           children: categories
               .map(
                 (c) => Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
+                  child: TossChoiceChip(
                     label: Text(c),
                     selected: category == c,
                     onSelected: (_) => setState(() => category = c),
@@ -553,17 +622,19 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           padding: EdgeInsets.all(24),
           child: Text('등록된 구독 또는 검색 결과가 없어요.'),
         ),
-      ...list.map(subscriptionTile),
+      ...list.indexed.map((entry) => TossStaggeredItem(key: ValueKey(entry.$2.id), index: entry.$1, child: subscriptionTile(entry.$2))),
     ]);
   }
 
-  Widget subscriptionTile(Subscription s) => Column(
+  Widget subscriptionTile(Subscription s) {
+    final id = catalog!.serviceIdFor(s);
+    return Column(
         children: [
-          ListTile(
+          TossListTile(
             contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(
-              backgroundColor: const Color(0xffe4eadf),
-              child: Text(s.name.characters.first),
+            leading: SubscriptionIcon(
+              image: s.iconPhoto ?? catalog!.service(id)?['icon'] as String?,
+              isCloud: id == 'icloud',
             ),
             title: Text(
               s.name,
@@ -573,26 +644,27 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               [
                 s.plan?['name'],
                 s.memo,
-                '${s.category} · ${s.card}',
+                '${s.category} · ${s.card.trim().isEmpty ? '결제 수단 미입력' : s.card}',
                 '/ ${s.cycle == 'yearly' ? '년' : '월'}',
                 s.due(month) == null ? '이번 달 결제 없음' : dateKey(s.due(month)!),
               ].where((v) => v != null && v != '').join('\n'),
             ),
-            trailing: Text(
-              won(s.amount),
+            trailing: TossRollingNumber(
+              s.amount,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             onTap: () => edit(s),
           ),
           if (s.benefits.isNotEmpty)
-            ExpansionTile(
+            TossExpansionTile(
+              key: PageStorageKey('subscription-benefits-${s.id}'),
               title: Text('묶음 혜택 ${s.benefits.length}개 포함'),
               subtitle: const Text('전체 구독료에 포함 · 별도 합산 없음'),
               children: s.benefits.map((b) {
                 final end = b['end'] as String?;
                 final expired =
                     end != null && end.compareTo(dateKey(DateTime.now())) <= 0;
-                return ListTile(
+                return TossListTile(
                   title: Text(b['name'] as String),
                   subtitle: Text(
                     end == null
@@ -605,6 +677,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           const Divider(),
         ],
       );
+  }
+
   Widget overlaps() {
     final all = findOverlaps(data.subs, dateOnly(DateTime.now()));
     final active = all.where((o) => !data.dismissed.contains(o.key)).toList();
@@ -616,32 +690,28 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           '단독 구독 정리 시 연 최대 ${won(active.fold<int>(0, (sum, o) => sum + o.yearly))} 절약 가능',
         ),
       ...active.map(
-        (o) => ListTile(
+        (o) => TossListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(o.benefit),
           subtitle: Text(
             '${o.owner.name} ↔ ${o.other.name}\n${o.standalone ? '단독 구독과 겹쳐요. 해지 전에 계정 연동을 확인하세요.' : '두 묶음에 모두 포함되어 있어요.'}',
           ),
           onTap: () => edit(o.other),
-          trailing: TextButton(
+          trailing: TossButton.text(
             onPressed: busy
                 ? null
                 : () => save(
-                      AppData(
-                        subs: data.subs,
-                        dismissed: {...data.dismissed, o.key},
-                        demo: data.demo,
-                      ),
+                      data.copyWith(dismissed: {...data.dismissed, o.key}),
                     ),
             child: const Text('유지할게요'),
           ),
         ),
       ),
       if (hidden > 0)
-        TextButton(
+        TossButton.text(
           onPressed: busy
               ? null
-              : () => save(AppData(subs: data.subs, demo: data.demo)),
+              : () => save(data.copyWith(dismissed: {})),
           child: Text('숨긴 중복 알림 $hidden개 다시 보기'),
         ),
     ]);
@@ -656,29 +726,30 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
             .where((s) => !s.due(month)!.isBefore(dateOnly(DateTime.now())))
             .take(4)
             .map(
-              (s) => ListTile(
+              (s) => TossListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(s.name),
                 subtitle: Text(dateKey(s.due(month)!)),
-                trailing: Text(won(s.amount)),
+                trailing: TossRollingNumber(s.amount),
                 onTap: () => edit(s),
               ),
             ),
       ]);
   Widget chart() {
+    const monthCount = 3;
     final months = List.generate(
-      6,
-      (i) => DateTime(month.year, month.month - 5 + i),
+      monthCount,
+      (i) => DateTime(month.year, month.month - (monthCount - 1) + i),
     );
     final totals = months.map(data.total).toList();
     final max = totals.fold<int>(1, (a, b) => a > b ? a : b);
-    return panel('월별 지출 흐름 · 최근 6개월', [
+    return panel('월별 지출 흐름 · 최근 $monthCount개월', [
       SizedBox(
         height: 110 + MediaQuery.textScalerOf(context).scale(45),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: List.generate(
-            6,
+            months.length,
             (i) => Expanded(
               child: Semantics(
                 label:
@@ -686,13 +757,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    FittedBox(child: Text('${(totals[i] / 1000).round()}천')),
+                    FittedBox(child: TossRollingNumber(totals[i])),
                     const SizedBox(height: 5),
                     Container(
                       width: 28,
                       height: 90 * totals[i] / max + 2,
                       decoration: BoxDecoration(
-                        color: sage.withValues(alpha: i == 5 ? 1 : .5),
+                        color: sage.withValues(alpha: i == months.length - 1 ? 1 : .5),
                         borderRadius: BorderRadius.circular(5),
                       ),
                     ),
@@ -713,19 +784,17 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         if (data.subs.isEmpty) const Text('구독에 결제 수단을 등록해 주세요.'),
         ...data.subs.map((s) => s.card).toSet().map(
               (c) => Card(
-                color: const Color(0xffe4eadf),
-                child: ListTile(
+                color: Colors.white,
+                child: TossListTile(
                   leading: const Icon(Icons.credit_card),
-                  title: Text(c),
+                  title: Text(c.trim().isEmpty ? '결제 수단 미입력' : c),
                   subtitle: Text(
                     '${data.subs.where((s) => s.card == c).length}개 구독 연결 · 선택한 달 결제 예정',
                   ),
-                  trailing: Text(
-                    won(
+                  trailing: TossRollingNumber(
                       payments
                           .where((s) => s.card == c)
                           .fold<int>(0, (a, s) => a + s.amount),
-                    ),
                   ),
                 ),
               ),
@@ -762,12 +831,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               height: 40 + MediaQuery.textScalerOf(context).scale(54),
               child: day < 1
                   ? null
-                  : InkWell(
+                  : TossBounceButton(
                       onTap: events.isEmpty
                           ? null
-                          : () => showModalBottomSheet<void>(
+                          : () => showTossBottomSheet<void>(
                                 context: context,
-                                isScrollControlled: true,
                                 builder: (_) => SafeArea(
                                   child: SingleChildScrollView(
                                     child: Column(
@@ -778,9 +846,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                           child: Text('${month.month}월 $day일'),
                                         ),
                                         ...events.map(
-                                          (s) => ListTile(
+                                          (s) => TossListTile(
                                             title: Text(s.name),
-                                            subtitle: Text(won(s.amount)),
+                                            subtitle: TossRollingNumber(s.amount),
                                             onTap: () {
                                               Navigator.pop(context);
                                               edit(s);
@@ -797,8 +865,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
                           color: current
-                              ? const Color(0xffdce6d8)
-                              : const Color(0xfff3f3ed),
+                              ? const Color(0xffe8f3ff)
+                              : const Color(0xfff2f4f6),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Column(
@@ -820,13 +888,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                 ),
                               ),
                               FittedBox(
-                                child: Text(
-                                  won(
+                                child: TossRollingNumber(
                                     events.fold<int>(
                                       0,
                                       (sum, s) => sum + s.amount,
                                     ),
-                                  ),
                                 ),
                               ),
                             ],

@@ -75,7 +75,7 @@ class _LaunchAnimationState extends State<LaunchAnimation>
                   return Opacity(
                     opacity: fade,
                     child: Material(
-                      color: const Color(0xfff2f2e9),
+                      color: const Color(0xfff2f4f6),
                       child: SafeArea(
                         child: Center(
                           child: SingleChildScrollView(

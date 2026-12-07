@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'widgets/toss_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'domain.dart';
@@ -69,18 +71,18 @@ class _MoneyEditorState extends State<MoneyEditor> {
   Future<void> _commit({bool delete = false}) async {
     if (_saving || (!delete && !_form.currentState!.validate())) return;
     if (delete) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showTossBottomSheet<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => TossSheetContent(
           title: Text('$_label 기록을 삭제할까요?'),
           content: Text(_fixed
               ? '이 항목의 과거·앞으로의 반복 일정이 모두 삭제됩니다.'
               : '이 기록만 삭제됩니다.'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false),
-                child: const Text('취소')),
-            FilledButton(onPressed: () => Navigator.pop(context, true),
-                child: const Text('삭제')),
+            TossButton.text(onPressed: () => Navigator.pop(context, false),
+                child: const Text('돌아갈게요')),
+            TossButton(onPressed: () => Navigator.pop(context, true),
+                child: const Text('삭제할게요')),
           ],
         ),
       );
@@ -118,7 +120,10 @@ class _MoneyEditorState extends State<MoneyEditor> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_saving,
     child: Scaffold(
-      appBar: AppBar(title: Text('$_label ${widget.record == null ? '기록' : '수정'}')),
+      appBar: AppBar(
+        leading: TossIconButton(tooltip: '뒤로 갈게요', onPressed: _saving ? null : () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_ios_new)),
+        title: Text('$_label ${widget.record == null ? '기록' : '수정'}'),
+      ),
       body: SafeArea(
         child: IgnorePointer(
           ignoring: _saving,
@@ -166,9 +171,9 @@ class _MoneyEditorState extends State<MoneyEditor> {
                   },
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                TossButton.outlinedIcon(
                   onPressed: () async {
-                    final picked = await showDatePicker(
+                    final picked = await showTossDatePicker(
                       context: context, initialDate: _date,
                       firstDate: DateTime(2000), lastDate: DateTime(2100, 12, 31),
                     );
@@ -204,12 +209,12 @@ class _MoneyEditorState extends State<MoneyEditor> {
                     )),
                   ),
                 if (_saving) const LinearProgressIndicator(),
-                FilledButton(
+                TossButton(
                   onPressed: _saving ? null : () => _commit(),
-                  child: Text('$_label 저장'),
+                  child: Text('$_label 저장할게요'),
                 ),
                 if (widget.onDelete != null)
-                  TextButton(
+                  TossButton.text(
                     onPressed: _saving ? null : () => _commit(delete: true),
                     child: Text('$_label 삭제'),
                   ),

@@ -1,4 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
+import 'widgets/toss_ui.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'subscription_icon.dart';
+import 'service_picker.dart';
+import 'online_catalog.dart';
 import 'package:flutter/services.dart';
 
 import 'domain.dart';
@@ -33,16 +42,23 @@ class SubscriptionEditor extends StatefulWidget {
 class _SubscriptionEditorState extends State<SubscriptionEditor> {
   final form = GlobalKey<FormState>();
   bool saving = false;
-  late final TextEditingController name, amount, card, memo, seats;
+  bool pickingPhoto = false;
+  String? iconPhoto;
+  late final TextEditingController name, amount, card, memo, seats, customPlan;
   late DateTime start;
   String serviceId = '', planId = '', cycle = 'monthly', category = '기타';
   final choices = <String, String>{};
   final optional = <String, String>{};
-  Json? get service => widget.catalog.service(serviceId);
+  Json? liveService;
+  bool fetchingPrice = false;
+  bool priceFailed = false;
+  bool followQuote = false;
+  int requestNumber = 0;
+  Json? get service => liveService ?? widget.catalog.service(serviceId);
   Json? get product => widget.catalog.product(serviceId);
   Json? get plan => Catalog.find(objects(service?['plans']), planId);
   int get seatCount => int.tryParse(seats.text) ?? 0;
-  Json? get quote => widget.catalog.quote(serviceId, planId, cycle, seatCount);
+  Json? get quote => widget.catalog.quote(serviceId, planId, cycle, seatCount, priceList: service);
   @override
   void initState() {
     super.initState();
@@ -55,20 +71,14 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
     start = s == null ? dateOnly(DateTime.now()) : DateTime.parse(s.start);
     cycle = s?.cycle ?? 'monthly';
     category = s?.category ?? '기타';
-    serviceId = s?.plan?['serviceId'] as String? ??
-        s?.bundle?['productId'] as String? ??
-        '';
-    if (serviceId.isEmpty && s != null) {
-      for (final service in widget.catalog.services) {
-        if ((service['name'] as String).toLowerCase() == s.name.toLowerCase()) {
-          serviceId = service['id'] as String;
-        }
-      }
-    }
+    serviceId = s == null ? '' : widget.catalog.serviceIdFor(s);
+    iconPhoto = s?.iconPhoto;
     if (service == null) serviceId = '';
     planId = s?.plan?['planId'] as String? ?? '';
     if (plan == null) planId = '';
+    customPlan = TextEditingController(text: plan == null ? (s?.plan?['name'] as String?) : null);
     restoreBundle(s?.bundle);
+    if (service?['livePrices'] != null) refreshPrice();
     // Do not apply a catalog quote on editor open: saved actual KRW is authoritative.
   }
 
@@ -93,20 +103,75 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
 
   @override
   void dispose() {
-    for (final c in [name, amount, card, memo, seats]) {
+    for (final c in [name, amount, card, memo, seats, customPlan]) {
       c.dispose();
     }
     super.dispose();
   }
 
+  Future<void> refreshPrice() async {
+    final original = widget.catalog.service(serviceId);
+    final number = ++requestNumber;
+    if (original?['livePrices'] == null) return;
+    setState(() {
+      fetchingPrice = true;
+      priceFailed = false;
+    });
+    try {
+      final html = await fetchCatalogText(original!['source'] as String);
+      final updated = readOfficialPrices(original, html);
+      if (!mounted || number != requestNumber) return;
+      setState(() {
+        liveService = updated;
+        if (followQuote) {
+          applyPrice();
+        }
+      });
+    } catch (_) {
+      if (mounted && number == requestNumber) setState(() => priceFailed = true);
+    } finally {
+      if (mounted && number == requestNumber) setState(() => fetchingPrice = false);
+    }
+  }
+
+  Future<void> chooseService() async {
+    final selected = await showTossBottomSheet<(String, String)>(
+      context: context,
+      builder: (_) => ServicePicker(widget.catalog),
+    );
+    if (selected == null || !mounted) return;
+    if (selected.$1 == serviceId && (serviceId.isNotEmpty || selected.$2.isEmpty)) return;
+    setState(() {
+      requestNumber++;
+      liveService = null;
+      fetchingPrice = false;
+      priceFailed = false;
+      followQuote = true;
+      serviceId = selected.$1;
+      name.text = service?['name'] as String? ?? selected.$2;
+      category = service?['category'] as String? ?? '기타';
+      seats.text = '1';
+      customPlan.clear();
+      planId = objects(service?['plans']).firstOrNull?['id'] as String? ?? '';
+      restoreBundle(null);
+      if (service?['livePrices'] == null) {
+        applyPrice();
+      } else {
+        amount.clear();
+      }
+    });
+    await refreshPrice();
+  }
+
   void applyPrice() {
+    followQuote = true;
     final q = quote;
     amount.text = q != null && q['currency'] == 'KRW'
         ? (q['total'] as num).round().toString()
         : '';
   }
 
-  Future<DateTime?> pick(DateTime selected) => showDatePicker(
+  Future<DateTime?> pick(DateTime selected) => showTossDatePicker(
         context: context,
         initialDate: selected,
         firstDate: DateTime(1900),
@@ -128,16 +193,50 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
     for (final e in optional.entries) {
       if (parseDate(e.value) != null) valid[e.key] = e.value;
     }
-    return widget.catalog.createBundle(serviceId, choices, valid);
+    return widget.catalog.createBundle(serviceId, choices, valid, planId: planId);
+  }
+
+  Future<void> pickIconPhoto() async {
+    if (pickingPhoto || saving) return;
+    setState(() => pickingPhoto = true);
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 160,
+        maxHeight: 160,
+        imageQuality: 85,
+        requestFullMetadata: false,
+      );
+      if (file == null || !mounted) return;
+      if (await file.length() > 256 * 1024) {
+        throw const FormatException('작은 크기의 사진을 선택해 주세요.');
+      }
+      final bytes = await file.readAsBytes();
+      if (mounted) setState(() => iconPhoto = base64Encode(bytes));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(error is FormatException
+              ? error.message
+              : '사진을 열지 못했어요. 다른 사진을 선택해 주세요.'),
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => pickingPhoto = false);
+    }
   }
 
   Future<void> submit() async {
     if (saving) return;
-    if (!form.currentState!.validate()) return;
+    final invalid = form.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      await Scrollable.ensureVisible(invalid.first.context, alignment: 0.3);
+      return;
+    }
     final p = plan;
     Json? bundle;
     try {
-      bundle = widget.catalog.createBundle(serviceId, choices, optional);
+      bundle = widget.catalog.createBundle(serviceId, choices, optional, planId: planId);
     } on FormatException catch (e) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(e.message)));
@@ -146,6 +245,8 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
     final s = Subscription(
       id: widget.subscription?.id ?? '${DateTime.now().microsecondsSinceEpoch}',
       name: name.text.trim(),
+      catalogId: serviceId,
+      iconPhoto: serviceId.isEmpty ? iconPhoto : null,
       amount: int.parse(amount.text),
       start: dateKey(start),
       card: card.text.trim(),
@@ -154,7 +255,9 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
       category: category,
       bundle: bundle,
       plan: p == null
-          ? null
+          ? (serviceId.isEmpty || customPlan.text.trim().isEmpty ? null : {
+              'serviceId': serviceId, 'name': customPlan.text.trim(),
+            })
           : {
               'serviceId': serviceId,
               'planId': planId,
@@ -164,7 +267,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
               'cycle': cycle,
               'currency': p['currency'] ?? 'KRW',
               'listPrice': quote?['total'],
-              'checkedAt': widget.catalog.checkedAt,
+              'checkedAt': service?['checkedAt'] ?? widget.catalog.checkedAt,
               'source': service?['source'],
             },
     );
@@ -176,19 +279,19 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
   }
 
   Future<void> delete() async {
-    final ok = await showDialog<bool>(
+    final ok = await showTossBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => TossSheetContent(
         title: const Text('이 구독을 삭제할까요?'),
         content: Text(widget.subscription!.name),
         actions: [
-          TextButton(
+          TossButton.text(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
+            child: const Text('돌아갈게요'),
           ),
-          FilledButton(
+          TossButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('삭제'),
+            child: const Text('삭제할게요'),
           ),
         ],
       ),
@@ -202,7 +305,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
     }
   }
 
-  Widget sourceLink(String label, String url) => TextButton.icon(
+  Widget sourceLink(String label, String url) => TossButton.textIcon(
         onPressed: () async {
           try {
             if (!await launchUrl(
@@ -245,10 +348,11 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
       canPop: !saving,
       child: Scaffold(
         appBar: AppBar(
+          leading: TossIconButton(tooltip: '뒤로 갈게요', onPressed: saving ? null : () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_ios_new)),
           title: Text(widget.subscription == null ? '새 구독 추가' : '구독 정보 수정'),
           actions: [
             if (widget.subscription != null)
-              IconButton(
+              TossIconButton(
                 tooltip: '구독 삭제',
                 onPressed: saving ? null : delete,
                 icon: const Icon(Icons.delete_outline),
@@ -260,41 +364,44 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 700),
               child: IgnorePointer(
-                ignoring: saving,
+                ignoring: saving || pickingPhoto,
                 child: Form(
                   key: form,
-                  child: ListView(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.all(20),
-                    children: [
-                      DropdownButtonFormField<String>(
-                        initialValue: serviceId,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: '서비스 선택'),
-                        items: [
-                          const DropdownMenuItem(
-                            value: '',
-                            child: Text('직접 입력'),
-                          ),
-                          ...widget.catalog.services.map(
-                            (s) => DropdownMenuItem(
-                              value: s['id'] as String,
-                              child: Text(s['name'] as String),
-                            ),
-                          ),
-                        ],
-                        onChanged: (v) => setState(() {
-                          serviceId = v ?? '';
-                          name.text = service?['name'] as String? ?? '';
-                          category = service?['category'] as String? ?? '기타';
-                          seats.text = '1';
-                          planId = objects(service?['plans']).firstOrNull?['id']
-                                  as String? ??
-                              '';
-                          restoreBundle(null);
-                          applyPrice();
-                        }),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                      TossListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('서비스 선택'),
+                        subtitle: Text(service?['name'] as String? ?? '직접 입력'),
+                        trailing: const Icon(Icons.search),
+                        onTap: chooseService,
                       ),
                       gap(),
+                      if (serviceId.isEmpty) ...[
+                        Row(
+                          children: [
+                            SubscriptionIcon(image: iconPhoto),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: TossButton.textIcon(
+                                onPressed: pickIconPhoto,
+                                icon: const Icon(Icons.photo_library_outlined),
+                                label: Text(iconPhoto == null ? '갤러리에서 사진 선택' : '사진 변경'),
+                              ),
+                            ),
+                            if (iconPhoto != null)
+                              TossIconButton(
+                                tooltip: '사진 제거',
+                                onPressed: () => setState(() => iconPhoto = null),
+                                icon: const Icon(Icons.close),
+                              ),
+                          ],
+                        ),
+                        gap(),
+                      ],
                       TextFormField(
                         controller: name,
                         maxLength: 40,
@@ -319,7 +426,8 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                       ),
                       if (service != null) ...[
                         section('요금제 · 용량'),
-                        DropdownButtonFormField<String>(
+                        if (objects(service?['plans']).isNotEmpty)
+                          DropdownButtonFormField<String>(
                           key: ValueKey('plan-$serviceId'),
                           initialValue: planId,
                           isExpanded: true,
@@ -344,6 +452,12 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                             applyPrice();
                           }),
                         ),
+                        if (plan == null) ...[
+                          gap(),
+                          TextFormField(controller: customPlan, maxLength: 60,
+                            decoration: const InputDecoration(labelText: '요금제 또는 할인 상품명 (선택)'),
+                          ),
+                        ],
                         if (service?['seats'] == true) ...[
                           gap(),
                           TextFormField(
@@ -367,20 +481,29 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                         gap(),
                         Text(
                           q == null
-                              ? '이 결제 주기의 공식 가격이 없습니다. 실제 원화 청구액을 입력하세요.'
+                              ? '공식 사이트에서 이용 조건을 확인하고 실제 원화 청구액을 입력하세요.'
                               : '${q['currency'] == 'KRW' ? '원화' : 'US\$'} 요금표: ${q['total']} ${q['currency']} / ${cycle == 'yearly' ? '년 총액' : '월'}${service?['seats'] == true ? ' · $seatCount명 합계' : ''}',
                         ),
                         if (q?['currency'] == 'KRW')
-                          TextButton(
+                          TossButton.text(
                             onPressed: () => setState(applyPrice),
-                            child: const Text('공식 요금 적용'),
+                            child: Text(liveService == null ? '참고 요금 적용' : '조회한 공식 요금 적용'),
                           ),
-                        if (q?['currency'] != 'KRW')
+                        if (q != null && q['currency'] != 'KRW')
                           const Text('외화는 자동 환산하지 않습니다. 카드의 실제 원화 청구액을 입력하세요.'),
-                        Text(service?['note'] as String? ?? ''),
-                        Text('${widget.catalog.checkedAt} 확인 · 저장된 요금표'),
+                        if (service?['note'] != null) Text(service!['note'] as String),
+                        if (plan?['benefits'] != null)
+                          Text('포함 혜택 · ${objects(plan?['benefits']).map((b) => b['name']).join(', ')}'),
+                        if (fetchingPrice)
+                          const LinearProgressIndicator(semanticsLabel: '공식 요금 조회 중')
+                        else if (liveService != null && !priceFailed)
+                          Text('${service!['checkedAt']} 공식 홈페이지에서 조회')
+                        else if (objects(service?['plans']).isNotEmpty)
+                          Text('${priceFailed ? '공식 조회 실패 · ' : ''}${service?['checkedAt'] ?? widget.catalog.checkedAt} 기준 참고 요금표'),
+                        if (service?['livePrices'] != null && !fetchingPrice)
+                          TossButton.text(onPressed: refreshPrice, child: const Text('공식 요금 다시 조회')),
                         sourceLink(
-                          '공식 요금표',
+                          '공식 사이트에서 요금·할인 확인',
                           service?['source'] as String? ?? '',
                         ),
                       ],
@@ -405,7 +528,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                               ? '1~100,000,000원 사이 정수를 입력해 주세요.'
                               : null;
                         },
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (_) => setState(() => followQuote = false),
                       ),
                       gap(),
                       FormField<DateTime>(
@@ -416,7 +539,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                         builder: (state) => Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            OutlinedButton.icon(
+                            TossButton.outlinedIcon(
                               onPressed: () async {
                                 final d = await pick(start);
                                 if (d != null) {
@@ -487,7 +610,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                         section('구독 하나, 함께 누리는 혜택'),
                         Text(product!['description'] as String? ?? ''),
                         ...objects(product!['included']).map(
-                          (b) => ListTile(
+                          (b) => TossListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.check_circle_outline),
                             title: Text(b['name'] as String),
@@ -530,7 +653,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                           final selected = optional.containsKey(id);
                           final date = parseDate(optional[id] ?? '');
                           return [
-                            SwitchListTile(
+                            TossSwitchTile(
                               contentPadding: EdgeInsets.zero,
                               title: Text(o['name'] as String),
                               subtitle: Text(o['detail'] as String? ?? ''),
@@ -553,7 +676,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                                 builder: (state) => Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    OutlinedButton(
+                                    TossButton.outlined(
                                       onPressed: () async {
                                         final d = await pick(
                                           date ?? dateOnly(DateTime.now()),
@@ -614,16 +737,17 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
                         const Text('계정·요금제가 다를 수 있어요. 기존 구독은 그대로 유지합니다.'),
                       ],
                       const SizedBox(height: 28),
-                      FilledButton.icon(
+                      TossButton.icon(
                         onPressed: saving ? null : submit,
                         icon: const Icon(Icons.check),
                         label: const Padding(
                           padding: EdgeInsets.all(14),
-                          child: Text('구독 저장'),
+                          child: Text('구독 저장할게요'),
                         ),
                       ),
                       const SizedBox(height: 24),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subdrain_flutter/widgets/toss_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:subdrain_flutter/domain.dart';
@@ -13,7 +14,7 @@ Future<void> openApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 Future<void> tab(WidgetTester tester, String label) async {
-  await tester.tap(find.widgetWithText(NavigationDestination, label));
+  await tester.tap(find.text(label));
   await tester.pumpAndSettle();
 }
 Future<void> reach(WidgetTester tester, Finder target, {double delta = 250}) async {
@@ -23,7 +24,7 @@ Future<void> reach(WidgetTester tester, Finder target, {double delta = 250}) asy
 Future<void> finish(WidgetTester tester, String label) async {
   final button = find.ancestor(
     of: find.text(label),
-    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    matching: find.byWidgetPredicate((w) => w is TossButton),
   );
   await reach(tester, button);
   await tester.ensureVisible(button);
@@ -54,6 +55,8 @@ void main() {
       ]).encode(),
     });
     await openApp(tester);
+    expect(find.text('이번 달 사용 가능 금액'), findsOneWidget);
+    expect(find.text('2,349,900원'), findsOneWidget);
     await tab(tester, '내 고정지출');
     await reach(tester, find.text('실손보험'));
     expect(tester.takeException(), isNull);
@@ -84,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextFormField, '고정지출 이름'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('money-amount')), '70000');
-    await finish(tester, '고정지출 저장');
+    await finish(tester, '고정지출 저장할게요');
     final prefs = await SharedPreferences.getInstance();
     var book = MoneyBook.decode(prefs.getString(MoneyBook.storageKey)!);
     final now = DateTime.now();
@@ -95,7 +98,7 @@ void main() {
     await tester.tap(find.text('급여 기록'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('money-amount')), '3000000');
-    await finish(tester, '급여 저장');
+    await finish(tester, '급여 저장할게요');
 
     await reach(tester, find.text('저축 기록'), delta: -250);
     await tester.tap(find.text('저축 기록'));
@@ -103,7 +106,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('money-amount')), '500000');
     await tester.ensureVisible(find.byKey(const ValueKey('money-account')));
     await tester.enterText(find.byKey(const ValueKey('money-account')), '국민은행 적금');
-    await finish(tester, '저축 저장');
+    await finish(tester, '저축 저장할게요');
     book = MoneyBook.decode(prefs.getString(MoneyBook.storageKey)!);
     expect(book.total(MoneyKind.income, now), 3000000);
     expect(book.total(MoneyKind.saving, now), 500000);
@@ -142,19 +145,19 @@ void main() {
     await tester.tap(find.text('실손보험'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('money-amount')), '85000');
-    await finish(tester, '고정지출 저장');
+    await finish(tester, '고정지출 저장할게요');
     final prefs = await SharedPreferences.getInstance();
     expect(MoneyBook.decode(prefs.getString(MoneyBook.storageKey)!)
         .total(MoneyKind.fixedExpense, now), 85000);
     await tester.tap(find.text('실손보험'));
     await tester.pumpAndSettle();
     await finish(tester, '고정지출 삭제');
-    await tester.tap(find.text('취소'));
+    await tester.tap(find.text('돌아갈게요'));
     await tester.pumpAndSettle();
     expect(MoneyBook.decode(prefs.getString(MoneyBook.storageKey)!).records, hasLength(1));
     await tester.tap(find.text('고정지출 삭제'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('삭제'));
+    await tester.tap(find.text('삭제할게요'));
     await tester.pumpAndSettle();
     expect(MoneyBook.decode(prefs.getString(MoneyBook.storageKey)!).records, isEmpty);
     expect(prefs.getString('subdrain-v1'), legacy);

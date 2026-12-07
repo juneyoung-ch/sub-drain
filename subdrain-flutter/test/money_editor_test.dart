@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:subdrain_flutter/widgets/toss_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subdrain_flutter/money_book.dart';
 import 'package:subdrain_flutter/money_editor.dart';
@@ -14,19 +15,19 @@ void main() {
       onSave: (r) async { calls++; submitted = r; return false; },
     )));
     await tester.enterText(find.byKey(const ValueKey('money-amount')), '500000');
-    await tester.scrollUntilVisible(find.widgetWithText(FilledButton, '저축 저장'), 300,
+    await tester.scrollUntilVisible(find.widgetWithText(TossButton, '저축 저장할게요'), 300,
         scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '저축 저장'));
+    await tester.tap(find.widgetWithText(TossButton, '저축 저장할게요'));
     await tester.pumpAndSettle();
     expect(calls, 0);
     expect(find.text('어느 계좌에 저축했는지 입력해 주세요.'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('money-account')));
     await tester.enterText(find.byKey(const ValueKey('money-account')), '국민은행 적금');
-    await tester.scrollUntilVisible(find.widgetWithText(FilledButton, '저축 저장'), 200,
+    await tester.scrollUntilVisible(find.widgetWithText(TossButton, '저축 저장할게요'), 200,
         scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '저축 저장'));
+    await tester.tap(find.widgetWithText(TossButton, '저축 저장할게요'));
     await tester.pumpAndSettle();
     expect(calls, 1);
     expect(submitted!.amount, 500000);
@@ -44,10 +45,10 @@ void main() {
       onSave: (_) { calls++; return pending.future; },
     )));
     await tester.enterText(find.byKey(const ValueKey('money-amount')), '3000000');
-    await tester.scrollUntilVisible(find.widgetWithText(FilledButton, '급여 저장'), 300,
+    await tester.scrollUntilVisible(find.widgetWithText(TossButton, '급여 저장할게요'), 300,
         scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '급여 저장'));
+    await tester.tap(find.widgetWithText(TossButton, '급여 저장할게요'));
     await tester.pump();
     final guard = find.ancestor(of: find.byType(Form),
         matching: find.byType(IgnorePointer)).first;

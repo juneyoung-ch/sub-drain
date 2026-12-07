@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'widgets/toss_ui.dart';
 import 'package:intl/intl.dart';
 
 class CostComparison extends StatelessWidget {
@@ -19,11 +21,7 @@ class CostComparison extends StatelessWidget {
 
     return Card(
       key: const ValueKey('cost-comparison'),
-      color: const Color(0xfff5eadb),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xffe3d2b9)),
-      ),
+
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -32,18 +30,17 @@ class CostComparison extends StatelessWidget {
             const Text(
               '구독료의 다른 모습',
               style: TextStyle(
-                color: Color(0xff88643e),
+                color: Color(0xff191f28),
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 10),
-            Text(
-              amount > 0
-                  ? '${money(amount)}, 구독 말고 여기에 썼다면?'
-                  : '이번 달 결제 예정액은 0원이에요',
+            TossRollingNumber(
+              amount,
+              suffix: amount > 0 ? '원, 구독 말고 여기에 썼다면?' : '원 · 이번 달 결제 예정',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xff59432d),
+                    color: const Color(0xff191f28),
                   ),
             ),
             const SizedBox(height: 16),
@@ -62,14 +59,14 @@ class CostComparison extends StatelessWidget {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xfffffbf5),
+                          color: const Color(0xfff2f4f6),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           '${item.$1} ${item.$2} ${amount ~/ item.$3}${item.$4}',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: Color(0xff59432d),
+                            color: Color(0xff191f28),
                           ),
                         ),
                       ),
@@ -85,7 +82,7 @@ class CostComparison extends StatelessWidget {
                 '안 쓰는 구독에도 이 돈을 계속 보내고 있진 않나요?',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: Color(0xff794b32),
+                  color: Color(0xff191f28),
                   height: 1.5,
                 ),
               ),
@@ -94,7 +91,7 @@ class CostComparison extends StatelessWidget {
                 '비교용 예시 단가 · 식사 10,000원 / 커피 4,500원 / 영화 15,000원\n'
                 '실제 판매 가격과 다를 수 있어요.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: const Color(0xff786b5c),
+                      color: const Color(0xff8b95a1),
                       height: 1.4,
                     ),
               ),

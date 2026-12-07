@@ -25,6 +25,7 @@ class Subscription {
   final String id, name, cycle, start, category, card, memo;
   final int amount;
   final Json? plan, bundle;
+  final String? catalogId, iconPhoto;
   const Subscription({
     required this.id,
     required this.name,
@@ -36,19 +37,30 @@ class Subscription {
     this.memo = '',
     this.plan,
     this.bundle,
+    this.catalogId,
+    this.iconPhoto,
   });
-  factory Subscription.fromJson(Json j) {
-    final amount = j['amount'];
+  factory Subscription.fromJson(Json j, {bool fromStorage = false}) {
+    Object? amount = j['amount'];
+    if (fromStorage && amount is double && amount.isFinite && amount == amount.truncateToDouble()) {
+      amount = amount.toInt();
+    } else if (fromStorage && amount is String &&
+        RegExp(r'^(?:\d+|\d{1,3}(?:,\d{3})+)$').hasMatch(amount.trim())) {
+      amount = int.tryParse(amount.trim().replaceAll(',', ''));
+    }
     final name = j['name'] as String? ?? '';
     final card = j['card'] as String? ?? '';
-    final start = j['start'] as String? ?? '';
+    var start = j['start'] as String? ?? '';
+    if (fromStorage && RegExp(r'^\d{4}-\d{2}-\d{2}[T ]00:00:00(?:\.0+)?Z?$').hasMatch(start)) {
+      start = start.substring(0, 10);
+    }
     final cycle = j['cycle'] as String? ?? 'monthly';
     if (amount is! int ||
         amount < 1 ||
         amount > 100000000 ||
         name.trim().isEmpty ||
         name.characters.length > 40 ||
-        card.trim().isEmpty ||
+        (!fromStorage && card.trim().isEmpty) ||
         card.characters.length > 40 ||
         (j['memo'] is! String && j['memo'] != null) ||
         (j['memo'] as String? ?? '').characters.length > 120 ||
@@ -68,6 +80,8 @@ class Subscription {
       memo: j['memo'] as String? ?? '',
       plan: j['plan'] as Json?,
       bundle: j['bundle'] as Json?,
+      catalogId: j['catalogId'] as String?,
+      iconPhoto: j['iconPhoto'] as String?,
     );
   }
   Json toJson() => {
@@ -79,6 +93,8 @@ class Subscription {
         'category': category,
         'card': card,
         'memo': memo,
+        if (catalogId != null) 'catalogId': catalogId,
+        if (iconPhoto != null) 'iconPhoto': iconPhoto,
         if (plan != null) 'plan': plan,
         if (bundle != null) 'bundle': bundle,
       };
@@ -105,6 +121,20 @@ class Catalog {
         bundles = objects(j['bundles']);
   Json? service(String id) => find(services, id);
   Json? product(String id) => find(bundles, id);
+
+  String serviceIdFor(Subscription subscription) {
+    final savedId = subscription.catalogId ??
+        subscription.plan?['serviceId'] ??
+        subscription.bundle?['productId'];
+    if (savedId is String) return savedId;
+    final name = subscription.name.trim().toLowerCase();
+    for (final service in services) {
+      if ((service['name'] as String).toLowerCase() == name) {
+        return service['id'] as String;
+      }
+    }
+    return '';
+  }
   static Json? find(List<Json> list, String id) {
     for (final item in list) {
       if (item['id'] == id) return item;
@@ -112,8 +142,8 @@ class Catalog {
     return null;
   }
 
-  Json? quote(String serviceId, String planId, String cycle, int seats) {
-    final service = this.service(serviceId);
+  Json? quote(String serviceId, String planId, String cycle, int seats, {Json? priceList}) {
+    final service = priceList ?? this.service(serviceId);
     final plan = find(objects(service?['plans']), planId);
     final unit = (plan?['prices'] as Map?)?[cycle];
     if (unit is! num || seats < 1 || seats > 1000) return null;
@@ -127,10 +157,24 @@ class Catalog {
   Json? createBundle(
     String id,
     Map<String, String> choices,
-    Map<String, String> optional,
-  ) {
+    Map<String, String> optional, {
+    String? planId,
+  }) {
     final p = product(id);
-    if (p == null) return null;
+    if (p == null) {
+      final service = this.service(id);
+      final plan = find(objects(service?['plans']), planId ?? '');
+      final benefits = objects(plan?['benefits']);
+      if (benefits.isEmpty) return null;
+      return {
+        'productId': id,
+        'checkedAt': service?['checkedAt'] ?? checkedAt,
+        'choices': <String, String>{},
+        'optional': <String, Json>{},
+        'benefits': benefits,
+        'sources': [{'label': '공식 요금표', 'url': service?['source']}],
+      };
+    }
     final benefits =
         objects(p['included']).map((b) => {...b, 'kind': 'included'}).toList();
     final normalized = <String, String>{};
@@ -222,30 +266,52 @@ class AppData {
   final List<Subscription> subs;
   final Set<String> dismissed;
   final bool demo;
-  AppData({List<Subscription>? subs, Set<String>? dismissed, this.demo = false})
-      : subs = subs ?? [],
-        dismissed = dismissed ?? {};
-  factory AppData.decode(String raw) {
+  final List<Object?> recoverySubs;
+  AppData({List<Subscription>? subs, Set<String>? dismissed, this.demo = false,
+    this.recoverySubs = const [],
+  }) : subs = subs ?? [], dismissed = dismissed ?? {};
+
+  AppData copyWith({List<Subscription>? subs, Set<String>? dismissed}) => AppData(
+    subs: subs ?? this.subs, dismissed: dismissed ?? this.dismissed,
+    demo: demo, recoverySubs: recoverySubs,
+  );
+
+  factory AppData.decode(String raw, {bool recoverRecords = false}) {
     final j = jsonDecode(raw) as Json;
     if (j['subs'] is! List ||
         (j.containsKey('demo') && j['demo'] is! bool) ||
         (j.containsKey('dismissed') && j['dismissed'] is! List)) {
       throw const FormatException('잘못된 저장 데이터');
     }
-    final subs = objects(j['subs']).map(Subscription.fromJson).toList();
-    if (subs.map((s) => s.id).toSet().length != subs.length) {
-      throw const FormatException('중복 ID');
+    final recovery = List<Object?>.of(j['recoverySubs'] as List? ?? const []);
+    final subs = <Subscription>[];
+    final ids = <String>{};
+    for (final entry in j['subs'] as List) {
+      try {
+        if (entry is! Json) throw const FormatException('잘못된 구독 데이터');
+        final sub = Subscription.fromJson(entry, fromStorage: recoverRecords);
+        if (!ids.add(sub.id)) throw const FormatException('중복 ID');
+        subs.add(sub);
+      } on FormatException {
+        if (!recoverRecords) rethrow;
+        recovery.add(entry);
+      } on TypeError {
+        if (!recoverRecords) rethrow;
+        recovery.add(entry);
+      }
     }
     return AppData(
       subs: subs,
       dismissed: (j['dismissed'] as List? ?? []).cast<String>().toSet(),
       demo: j['demo'] == true,
+      recoverySubs: recovery,
     );
   }
   Json toJson() => {
         'demo': demo,
         'subs': subs.map((s) => s.toJson()).toList(),
         'dismissed': dismissed.toList(),
+        if (recoverySubs.isNotEmpty) 'recoverySubs': recoverySubs,
       };
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
   int total(DateTime month) => subs

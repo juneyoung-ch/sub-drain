@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import 'widgets/toss_ui.dart';
 
 import 'domain.dart';
 import 'money_book.dart';
-
-String _cash(int amount) =>
-    '${NumberFormat('#,###', 'ko_KR').format(amount)}원';
 
 Widget _panel(String title, List<Widget> children) => Card(
   child: Padding(
@@ -22,15 +20,15 @@ Widget _panel(String title, List<Widget> children) => Card(
 );
 
 Widget _summary(String title, int amount) => Card(
-  color: const Color(0xffe4eadf),
+  color: Colors.white,
   margin: EdgeInsets.zero,
   child: Padding(
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(22),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title),
       const SizedBox(height: 12),
-      Text(_cash(amount), style: const TextStyle(
-        fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xff536c59),
+      TossRollingNumber(amount, style: const TextStyle(
+        fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xff3182f6),
       )),
     ]),
   ),
@@ -39,18 +37,19 @@ Widget _summary(String title, int amount) => Card(
 Widget _recordTile(MoneyRecord record, DateTime month, VoidCallback onTap) {
   final due = record.occurrence(month)!;
   return Column(children: [
-    ListTile(
+    TossListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(record.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text([
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text([
         record.category,
         record.kind == MoneyKind.fixedExpense
             ? '매월 ${DateTime.parse(record.date).day}일 · 이번 달 ${dateKey(due)}'
             : dateKey(due),
         if (record.account.isNotEmpty) record.account,
         if (record.memo.isNotEmpty) record.memo,
-        _cash(record.amount),
       ].join('\n')),
+        TossRollingNumber(record.amount),
+      ]),
       trailing: const Icon(Icons.edit_outlined),
       onTap: onTap,
     ),
@@ -71,11 +70,11 @@ class FixedExpensesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final records = book.forMonth(MoneyKind.fixedExpense, month);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tossStaggered([
       _summary('이달 고정지출 · 구독료 제외',
           book.total(MoneyKind.fixedExpense, month)),
       const SizedBox(height: 16),
-      FilledButton.icon(
+      TossButton.icon(
         onPressed: () => onAdd(null),
         icon: const Icon(Icons.add),
         label: const Text('고정지출 추가'),
@@ -84,7 +83,7 @@ class FixedExpensesSection extends StatelessWidget {
       _panel('매월 나가는 생활비', [
         if (records.isEmpty)
           const Text('등록된 고정지출이 없어요. 보험료나 통신요금부터 기록해 보세요.'),
-        ...records.map((r) => _recordTile(r, month, () => onEdit(r))),
+        ...records.indexed.map((entry) => TossStaggeredItem(key: ValueKey(entry.$2.id), index: entry.$1, child: _recordTile(entry.$2, month, () => onEdit(entry.$2)))),
         if (records.isNotEmpty)
           const Text('항목을 누르면 금액·시작일·결제 수단을 수정하거나 삭제할 수 있어요.'),
       ]),
@@ -93,10 +92,10 @@ class FixedExpensesSection extends StatelessWidget {
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final category in expenseCategories)
-            ActionChip(label: Text(category), onPressed: () => onAdd(category)),
+            TossButton.outlined(child: Text(category), onPressed: () => onAdd(category)),
         ]),
       ]),
-    ]);
+    ]));
   }
 }
 
@@ -117,7 +116,7 @@ class SalarySection extends StatelessWidget {
     final incomes = book.forMonth(MoneyKind.income, month);
     final savings = book.forMonth(MoneyKind.saving, month);
     final accounts = book.savingsByAccount(month);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tossStaggered([
       IntrinsicHeight(child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -128,8 +127,8 @@ class SalarySection extends StatelessWidget {
       )),
       const SizedBox(height: 16),
       _panel('저축 후 남은 급여', [
-        Text(_cash(income - saved), style: const TextStyle(
-          fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xff536c59),
+        TossRollingNumber(income - saved, style: const TextStyle(
+          fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xff3182f6),
         )),
         const SizedBox(height: 8),
         const Text('기록한 급여·수입에서 저축만 뺀 금액이에요. '
@@ -140,12 +139,12 @@ class SalarySection extends StatelessWidget {
         ],
       ]),
       Wrap(spacing: 12, runSpacing: 8, children: [
-        FilledButton.icon(
+        TossButton.icon(
           onPressed: () => onAdd(MoneyKind.income),
           icon: const Icon(Icons.payments_outlined),
           label: const Text('급여 기록'),
         ),
-        FilledButton.tonalIcon(
+        TossButton.tonalIcon(
           onPressed: () => onAdd(MoneyKind.saving),
           icon: const Icon(Icons.savings_outlined),
           label: const Text('저축 기록'),
@@ -157,18 +156,19 @@ class SalarySection extends StatelessWidget {
           const Text('저축한 금액과 계좌 이름을 기록하면 여기에 모아 보여드려요.'),
         ...accounts.entries.map((entry) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Text('${entry.key}\n${_cash(entry.value)}',
-              style: const TextStyle(height: 1.5)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(entry.key), TossRollingNumber(entry.value),
+          ]),
         )),
       ]),
       _panel('급여·수입 내역', [
         if (incomes.isEmpty) const Text('선택한 달에 받은 급여를 기록해 주세요.'),
-        ...incomes.map((r) => _recordTile(r, month, () => onEdit(r))),
+        ...incomes.indexed.map((entry) => TossStaggeredItem(key: ValueKey(entry.$2.id), index: entry.$1, child: _recordTile(entry.$2, month, () => onEdit(entry.$2)))),
       ]),
       _panel('저축 내역', [
         if (savings.isEmpty) const Text('아직 기록한 저축이 없어요.'),
-        ...savings.map((r) => _recordTile(r, month, () => onEdit(r))),
+        ...savings.indexed.map((entry) => TossStaggeredItem(key: ValueKey(entry.$2.id), index: entry.$1, child: _recordTile(entry.$2, month, () => onEdit(entry.$2)))),
       ]),
-    ]);
+    ]));
   }
 }

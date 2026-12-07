@@ -38,6 +38,22 @@ void main() {
       expect(dateKey(s.due(DateTime(2026, 4))!), '2026-04-30');
     },
   );
+  test('legacy names resolve to logos and explicit custom icons survive reload', () {
+    final legacy = sub(name: 'Netflix');
+    expect(catalog.serviceIdFor(legacy), 'netflix');
+    final logo = catalog.service('netflix')!['icon'] as String;
+    expect(base64Decode(logo), isNotEmpty);
+
+    final manual = Subscription.fromJson({
+      ...legacy.toJson(),
+      'catalogId': '',
+      'iconPhoto': logo,
+    });
+    final restored = AppData.decode(AppData(subs: [manual]).encode()).subs.single;
+    expect(catalog.serviceIdFor(restored), isEmpty);
+    expect(restored.iconPhoto, logo);
+  });
+
   test('yearly leap day clamps and recovers on next leap year', () {
     final s = sub(start: '2024-02-29', cycle: 'yearly');
     expect(s.due(DateTime(2023, 2)), isNull);
@@ -202,6 +218,27 @@ void main() {
       () => Subscription.fromJson({...valid, 'memo': '🌿' * 121}),
       throwsFormatException,
     );
+  });
+  test('startup recovers whole won amounts and preserves rejected records across saves', () {
+    final base = sub().toJson();
+    final bad = {...base, 'id': 'bad', 'amount': 1.5};
+    final invalidDate = {...base, 'id': 'date', 'start': '2026-02-30'};
+    final legacy = {...base, 'amount': '17,000', 'start': '2026-01-31T00:00:00.000', 'card': ''};
+    final stored = jsonEncode({
+      'subs': [legacy, {...base, 'id': 'b', 'amount': 1200.0}, bad, invalidDate, legacy, null],
+      'dismissed': ['saved'],
+    });
+    final recovered = AppData.decode(stored, recoverRecords: true);
+    expect(recovered.total(DateTime(2026, 2)), 18200);
+    expect(recovered.subs.first.start, '2026-01-31');
+    expect(recovered.subs.first.card, isEmpty);
+    expect(recovered.recoverySubs, [bad, invalidDate, legacy, null]);
+    final edited = recovered.copyWith(subs: [sub(id: 'new')]);
+    final reopened = AppData.decode(edited.encode(), recoverRecords: true);
+    expect(reopened.subs.single.id, 'new');
+    expect(reopened.recoverySubs, recovered.recoverySubs);
+    expect(reopened.toJson()['recoverySubs'], recovered.recoverySubs);
+    expect(reopened.dismissed, {'saved'});
   });
   test('first run sample data matches web six examples', () {
     final data = demoData();
