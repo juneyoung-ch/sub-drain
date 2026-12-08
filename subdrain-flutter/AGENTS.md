@@ -1,3 +1,10 @@
+# Codex와 Claude Code 간 작업 인수인계
+
+- 구현을 시작하거나 이어받을 때 이 파일 옆의 `HANDOFF.md`를 읽고, `git status --short --branch`, `git diff`, `git diff --cached`로 실제 변경을 확인한다. 두 도구 모두 `subdrain-flutter/`에서 작업한다.
+- 새 작업은 첫 수정 전에 요청과 완료 조건을 기록한다. 구현 단계를 마치거나 테스트 결과가 나오면 바로 기록을 갱신한다. 오래 걸리는 빌드나 업로드는 시작 전에 대상과 진행 상태를 적고, 이어받을 때 먼저 완료 여부를 확인한다.
+- `HANDOFF.md`에는 현재 작업, 관련 파일, 중요한 결정, 확인한 결과, 미검증 항목, 다음 행동 한 가지를 짧게 남긴다. 작업이 끝나면 완료로 표시한다. 인증 정보나 사용자 데이터 원문은 기록하지 않는다.
+- 도구를 전환하면 기존 수정과 스테이징 상태를 보존하고 첫 미완료 단계부터 진행한다. 두 도구가 같은 파일을 동시에 수정하지 않도록 먼저 이전 도구의 편집을 멈춘다.
+
 # APK build delivery
 
 The user authorized automatic Google Drive uploads after successful APK builds performed by an agent in this project.
