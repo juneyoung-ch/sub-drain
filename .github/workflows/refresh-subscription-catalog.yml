@@ -1,0 +1,45 @@
+name: Refresh subscription catalog
+
+on:
+  schedule:
+    # 06:23 Asia/Seoul
+    - cron: '23 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-subscription-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out collector
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test collection and fallback
+        run: node --test subdrain-flutter/tool/refresh_catalog.test.mjs
+      - name: Check out current catalog
+        uses: actions/checkout@v4
+        with:
+          ref: catalog-live
+          path: feed
+      - name: Read official prices
+        run: node subdrain-flutter/tool/refresh_catalog.mjs feed/assets/catalog.json --write subdrain-flutter/assets/catalog.json
+      - name: Publish verified catalog
+        working-directory: feed
+        run: |
+          git add -- assets/catalog.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh verified subscription plans'
+          git push origin HEAD:refs/heads/catalog-live

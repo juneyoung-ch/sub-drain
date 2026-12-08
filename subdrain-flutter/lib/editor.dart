@@ -135,10 +135,7 @@ class _SubscriptionEditorState extends State<SubscriptionEditor> {
   }
 
   Future<void> chooseService() async {
-    final selected = await showTossBottomSheet<(String, String)>(
-      context: context,
-      builder: (_) => ServicePicker(widget.catalog),
-    );
+    final selected = await showServicePicker(context, widget.catalog);
     if (selected == null || !mounted) return;
     if (selected.$1 == serviceId && (serviceId.isNotEmpty || selected.$2.isEmpty)) return;
     setState(() {

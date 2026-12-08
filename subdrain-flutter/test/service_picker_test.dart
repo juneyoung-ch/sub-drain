@@ -36,6 +36,26 @@ void main() {
     expect(remote.service('tving')!['icon'], catalog.service('tving')!['icon']);
   });
 
+  test('older online catalogs keep bundled collected plans until refreshed', () {
+    final json = jsonDecode(File('assets/catalog.json').readAsStringSync()) as Json;
+    final mybox = (json['services'] as List).firstWhere((s) => s['id'] == 'mybox') as Json;
+    for (final key in ['checkedAt', 'note', 'collected']) {
+      mybox.remove(key);
+    }
+    mybox['plans'] = [];
+    final remote = decodeOnlineCatalog(jsonEncode(json), bundled: catalog);
+    final local = catalog.service('mybox')!;
+    expect(local['collected'], isTrue);
+    expect(remote.service('mybox')!['plans'], local['plans']);
+    expect(remote.service('mybox')!['checkedAt'], local['checkedAt']);
+
+    // A feed that already published its own collected table wins over the bundle.
+    mybox['plans'] = [{'id': '30gb', 'name': 'MYBOX+ 30GB', 'prices': {'monthly': 1}}];
+    mybox['collected'] = true;
+    final newer = decodeOnlineCatalog(jsonEncode(json), bundled: catalog);
+    expect(newer.service('mybox')!['plans'], hasLength(1));
+  });
+
   testWidgets('finds a service by Korean alias and carries unmatched text to manual entry', (tester) async {
     expect(catalog.services, hasLength(50));
     (String, String)? selection;
@@ -43,13 +63,27 @@ void main() {
       body: TextButton(
         child: const Text('선택'),
         onPressed: () async {
-          selection = await showTossBottomSheet<(String, String)>(
-            context: context, builder: (_) => ServicePicker(catalog),
-          );
+          selection = await showServicePicker(context, catalog);
         },
       ),
     ))));
     await tester.tap(find.text('선택'));
+    await tester.pumpAndSettle();
+    final viewport = find.descendant(of: find.byType(ServicePicker), matching: find.byType(CustomScrollView));
+    final initialRect = tester.getRect(viewport);
+    expect(initialRect.top, greaterThan(0));
+    expect(tester.testTextInput.isVisible, isFalse);
+    final handle = find.byType(TossSheetHandle);
+    await tester.drag(handle, Offset(0, -initialRect.top - 35));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(viewport).dy, closeTo(0, 1));
+    expect(tester.getSize(viewport).height, greaterThan(initialRect.height));
+
+    final scroll = tester.widget<CustomScrollView>(viewport).controller!;
+    await tester.dragFrom(tester.getCenter(viewport), const Offset(0, -180));
+    await tester.pumpAndSettle();
+    expect(scroll.offset, greaterThan(0));
+    scroll.jumpTo(0);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '넷 플릭스');
     await tester.pumpAndSettle();

@@ -127,32 +127,66 @@ class _TossBounceButtonState extends State<TossBounceButton> with SingleTickerPr
   }
 }
 
+class TossSheetHandle extends StatelessWidget {
+  const TossSheetHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Center(child: Container(
+      width: 40, height: 4,
+      decoration: BoxDecoration(color: tossDivider, borderRadius: BorderRadius.circular(2)),
+    )),
+  );
+}
+
 Future<T?> showTossBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isDismissible = true,
+}) => _showTossSheet<T>(
+  context: context, isDismissible: isDismissible, enableDrag: isDismissible,
+  builder: (context) {
+    final height = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: (height * .9 - keyboard).clamp(0.0, height)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const TossSheetHandle(),
+        Flexible(child: builder(context)),
+      ]),
+    );
+  },
+);
+
+Future<T?> showTossScrollableSheet<T>({
+  required BuildContext context,
+  required ScrollableWidgetBuilder builder,
+}) => _showTossSheet<T>(
+  context: context, isDismissible: true, enableDrag: false,
+  builder: (context) => DraggableScrollableSheet(
+    expand: false, initialChildSize: .72, minChildSize: .45, maxChildSize: 1,
+    builder: builder,
+  ),
+);
+
+Future<T?> _showTossSheet<T>({
+  required BuildContext context,
+  required bool isDismissible,
+  required bool enableDrag,
+  required WidgetBuilder builder,
 }) => showModalBottomSheet<T>(
   context: context, isScrollControlled: true, useSafeArea: true,
-  isDismissible: isDismissible, enableDrag: isDismissible,
+  isDismissible: isDismissible, enableDrag: enableDrag,
   backgroundColor: Colors.transparent,
   sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
   builder: (context) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9 - MediaQuery.viewInsetsOf(context).bottom),
-      child: Material(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        clipBehavior: Clip.antiAlias,
-        child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Container(width: 40, height: 4,
-              decoration: BoxDecoration(color: tossDivider, borderRadius: BorderRadius.circular(2))),
-          ),
-          Flexible(child: builder(context)),
-        ])),
-      ),
+    child: Material(
+      color: Colors.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: SafeArea(top: false, child: builder(context)),
     ),
   ),
 );

@@ -464,8 +464,46 @@
         "Laftel"
       ],
       "category": "엔터테인먼트",
-      "source": "https://laftel.net",
-      "plans": []
+      "source": "https://help.laftel.net/hc/ko/articles/6011122310671",
+      "checkedAt": "2026-12-08",
+      "plans": [
+        {
+          "id": "베이직-웹",
+          "name": "베이직 · 웹",
+          "prices": {
+            "monthly": 9900
+          }
+        },
+        {
+          "id": "프리미엄-웹",
+          "name": "프리미엄 · 웹",
+          "prices": {
+            "monthly": 14900
+          }
+        },
+        {
+          "id": "베이직-Google Play",
+          "name": "베이직 · Google Play",
+          "prices": {
+            "monthly": 11650
+          }
+        },
+        {
+          "id": "프리미엄-Google Play",
+          "name": "프리미엄 · Google Play",
+          "prices": {
+            "monthly": 17530
+          }
+        },
+        {
+          "id": "베이직-App Store",
+          "name": "베이직 · App Store",
+          "prices": {
+            "monthly": 14500
+          }
+        }
+      ],
+      "collected": true
     },
     {
       "id": "melon",
@@ -576,8 +614,47 @@
         "Bugs"
       ],
       "category": "음악",
-      "source": "https://music.bugs.co.kr/pay/recommend",
-      "plans": []
+      "source": "https://music.bugs.co.kr/pay/public?productType=streaming",
+      "note": "벅스 일반 듣기 이용권의 웹 자동결제 금액이에요.",
+      "checkedAt": "2026-12-08",
+      "plans": [
+        {
+          "id": "무제한 듣기+오프라인 재생",
+          "name": "무제한 듣기+오프라인 재생",
+          "prices": {
+            "monthly": 11990
+          }
+        },
+        {
+          "id": "Premium 무제한 듣기 + 오프라인 재생",
+          "name": "Premium 무제한 듣기 + 오프라인 재생",
+          "prices": {
+            "monthly": 17600
+          }
+        },
+        {
+          "id": "무제한 듣기",
+          "name": "무제한 듣기",
+          "prices": {
+            "monthly": 8690
+          }
+        },
+        {
+          "id": "모바일 무제한 듣기",
+          "name": "모바일 무제한 듣기",
+          "prices": {
+            "monthly": 7590
+          }
+        },
+        {
+          "id": "Premium 무제한 듣기",
+          "name": "Premium 무제한 듣기",
+          "prices": {
+            "monthly": 13200
+          }
+        }
+      ],
+      "collected": true
     },
     {
       "id": "vibe",
@@ -655,8 +732,18 @@
         "RIDI Select"
       ],
       "category": "도서",
-      "source": "https://select.ridibooks.com",
-      "plans": []
+      "source": "https://ridihelp.ridibooks.com/support/solutions/articles/154000208053",
+      "checkedAt": "2026-12-08",
+      "plans": [
+        {
+          "id": "domestic",
+          "name": "리디셀렉트 · 국내 카드",
+          "prices": {
+            "monthly": 4900
+          }
+        }
+      ],
+      "collected": true
     },
     {
       "id": "yes24",
@@ -666,8 +753,32 @@
         "YES24 크레마클럽"
       ],
       "category": "도서",
-      "source": "https://cremaclub.yes24.com",
-      "plans": []
+      "source": "https://cremaclub.yes24.com/BookClub/Guide",
+      "checkedAt": "2026-12-08",
+      "plans": [
+        {
+          "id": "plan-55",
+          "name": "스탠다드 55요금제",
+          "prices": {
+            "monthly": 5500
+          }
+        },
+        {
+          "id": "plan-77",
+          "name": "프리미엄 77요금제",
+          "prices": {
+            "monthly": 7700
+          }
+        },
+        {
+          "id": "plan-99",
+          "name": "크레마클럽 X FLO 99요금제",
+          "prices": {
+            "monthly": 9900
+          }
+        }
+      ],
+      "collected": true
     },
     {
       "id": "sam",
@@ -699,8 +810,75 @@
         "마이박스 Naver"
       ],
       "category": "클라우드",
-      "source": "https://mybox.naver.com",
-      "plans": []
+      "source": "https://mybox.naver.com/about/product?tab=mybox",
+      "note": "개인용 MYBOX+ 웹 결제 기준이에요. 네이버플러스 멤버십 업그레이드는 별도 상품이에요.",
+      "checkedAt": "2026-12-08",
+      "plans": [
+        {
+          "id": "80gb",
+          "name": "MYBOX+ 80GB",
+          "capacity": "80GB",
+          "prices": {
+            "monthly": 1650,
+            "yearly": 16500
+          }
+        },
+        {
+          "id": "180gb",
+          "name": "MYBOX+ 180GB",
+          "capacity": "180GB",
+          "prices": {
+            "monthly": 3300,
+            "yearly": 33000
+          }
+        },
+        {
+          "id": "330gb",
+          "name": "MYBOX+ 330GB",
+          "capacity": "330GB",
+          "prices": {
+            "monthly": 5500,
+            "yearly": 55000
+          }
+        },
+        {
+          "id": "2tb",
+          "name": "MYBOX+ 2TB",
+          "capacity": "2TB",
+          "prices": {
+            "monthly": 11000,
+            "yearly": 110000
+          }
+        },
+        {
+          "id": "5tb",
+          "name": "MYBOX+ 5TB",
+          "capacity": "5TB",
+          "prices": {
+            "monthly": 28600,
+            "yearly": 286000
+          }
+        },
+        {
+          "id": "10tb",
+          "name": "MYBOX+ 10TB",
+          "capacity": "10TB",
+          "prices": {
+            "monthly": 58300,
+            "yearly": 583000
+          }
+        },
+        {
+          "id": "20tb",
+          "name": "MYBOX+ 20TB",
+          "capacity": "20TB",
+          "prices": {
+            "monthly": 116600,
+            "yearly": 1166000
+          }
+        }
+      ],
+      "collected": true
     },
     {
       "id": "googleone",

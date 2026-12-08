@@ -47,6 +47,13 @@ Catalog decodeOnlineCatalog(String raw, {Catalog? bundled}) {
       final icon = bundled.service(service['id'] as String)?['icon'];
       if (icon is String) service['icon'] = icon;
     }
+    final local = bundled?.service(service['id'] as String);
+    if ((service['plans'] as List).isEmpty && service['collected'] != true &&
+        local?['collected'] == true) {
+      for (final key in ['plans', 'source', 'checkedAt', 'note', 'collected']) {
+        if (local!.containsKey(key)) service[key] = local[key];
+      }
+    }
     for (final plan in objects(service['plans'])) {
       if (plan['name'] is! String || plan['id'] is! String || plan['prices'] is! Map) {
         throw const FormatException('잘못된 요금제');
